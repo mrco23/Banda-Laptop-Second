@@ -1,0 +1,9 @@
+kriteria,target,hasil,status
+F1 macro (tulisan manusia),>= 0.85,0.922 (7 dari 10 intent),✅
+F1 macro chat asli,>= 0.75,0.808 (7 dari 10 intent),✅
+F1 setiap intent,>= 0.7,semua lolos,✅
+Selisih dari keyword_baseline,>= +0.05,+0.130,✅
+Pertanyaan di luar konteks ditolak,>= 80%,0/0,belum terukur
+Pertanyaan relevan keliru tertolak,<= 10%,4/84 (4.8%),✅
+Ukuran file model,< 50 MB,5.0 MB,✅
+Waktu prediksi,< 100 ms,4.1 ms,✅

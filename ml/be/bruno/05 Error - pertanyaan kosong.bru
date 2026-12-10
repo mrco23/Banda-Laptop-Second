@@ -1,0 +1,25 @@
+meta {
+  name: Error - pertanyaan kosong
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  { "pertanyaan": "   " }
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("kode error = PERTANYAAN_KOSONG", function () {
+    expect(res.getBody().error.kode).to.equal("PERTANYAAN_KOSONG");
+  });
+}

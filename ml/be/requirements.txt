@@ -1,0 +1,4 @@
+# API = library model (dikunci di ../requirements.txt) + FastAPI.
+-r ../requirements.txt
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
