@@ -203,4 +203,36 @@ Jika server jalan di port lain, tambahkan `--env-var baseUrl=http://localhost:80
   `model_version` dan `ambang` di response ikut berubah otomatis.
 - **Versi library dikunci** di `ml/requirements.txt`; file `.joblib` tidak dijamin terbaca di versi lain.
 - Belum ada autentikasi. Saat deploy, jangan publikasikan URL API ini di frontend; cukup backend Express yang memanggilnya.
-- Kode API: [`main.py`](main.py). Rancangan model: [`../docs/rancangan_pipeline.md`](../docs/rancangan_pipeline.md).
+- Rancangan model: [`../docs/rancangan_pipeline.md`](../docs/rancangan_pipeline.md).
+- Setiap response membawa header `X-Process-Time-Ms` (lama proses di server), dan setiap request dicatat di log.
+
+---
+
+## Struktur kode
+
+```
+be/
+├── main.py                  # titik masuk: create_app(), daftarkan middleware, error handler, router
+├── core/
+│   ├── config.py            # pengaturan (judul, prefix /api/v1, MODELS_DIR, MAX_LENGTH, TOP_K)
+│   ├── dependencies.py      # get_intent_service() untuk Depends
+│   └── errors.py            # ApiError + handler → {"error": {"kode", "pesan"}}
+├── schemas/                 # bentuk request & response (Pydantic)
+│   ├── predict.py
+│   └── error.py
+├── services/
+│   └── intent_service.py    # memuat model, validasi pertanyaan, prediksi (tanpa urusan HTTP)
+├── controllers/
+│   └── predict_controller.py  # handler predict(): ambil body → panggil IntentService
+├── routes/
+│   ├── __init__.py          # api_router: gabungan semua router
+│   └── predict_routes.py    # POST /predict → predict_controller.predict (+ skema Swagger)
+└── middleware/
+    └── request_logging.py   # log method/path/status/durasi + header X-Process-Time-Ms
+```
+
+Alur satu request: `middleware` → `routes` (cocokkan URL) → `controllers` (validasi body oleh `schemas`)
+→ `services` → model. Error dari service dilempar sebagai `ApiError` lalu diubah menjadi JSON oleh `core/errors.py`.
+
+Menambah endpoint baru: buat schema di `schemas/`, logika di `services/`, handler di `controllers/`,
+daftarkan URL-nya di file baru `routes/<nama>_routes.py`, lalu sertakan router itu di `routes/__init__.py`.
