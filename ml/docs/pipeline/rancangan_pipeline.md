@@ -27,7 +27,8 @@ Ditulis **sebelum** training, supaya pemilihan model tidak ditentukan setelah me
 ### 0.1 Tujuan model
 
 Model mengklasifikasikan pertanyaan pembeli ke **10 intent utama**, supaya backend tahu
-jawabannya diambil dari **database, template, atau OpenAI**.
+jawabannya diambil dari **database, template, atau LLM**
+(rencana awal OpenAI; implementasinya memakai Gemini, lihat [`../api/rag.md`](../api/rag.md)).
 
 Di luar tugas model: menjawab pertanyaan, mengenali nama/tipe laptop yang ditanya
 (dikerjakan backend), dan memakai `intent_rinci` sebagai label.

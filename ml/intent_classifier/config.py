@@ -1,4 +1,4 @@
-"""Semua angka dan keputusan dari `docs/rancangan_pipeline.md` dikumpulkan di sini.
+"""Semua angka dan keputusan dari `docs/pipeline/rancangan_pipeline.md` dikumpulkan di sini.
 
 Ubah nilai di file ini (bukan di tengah kode) jika keputusan di dokumen rancangan berubah.
 """
