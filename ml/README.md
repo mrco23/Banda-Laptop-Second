@@ -285,8 +285,9 @@ Model disajikan lewat FastAPI di folder [`be/`](be/), dipanggil oleh backend Exp
 Swagger yang bisa dicoba langsung tersedia di `/docs` setelah server jalan, dan `GET /health` menunjukkan
 komponen mana yang siap. Koleksi uji Bruno ada di [`be/bruno/`](be/bruno/).
 
-**Deploy:** Docker ([`Dockerfile`](Dockerfile)) di Render ([`../render.yaml`](../render.yaml)), langkahnya di
-[`docs/deploy/render.md`](docs/deploy/render.md). **URL online: belum di-deploy.**
+**Deploy:** image Docker ([`Dockerfile`](Dockerfile)) di **Railway** (gratis, tanpa kartu kredit), langkahnya di
+[`docs/deploy/railway.md`](docs/deploy/railway.md). Alternatif: Render ([`docs/deploy/render.md`](docs/deploy/render.md)).
+**URL online: belum di-deploy.**
 
 ## 11. Menjalankan
 
@@ -338,7 +339,7 @@ ml/
 ├── docs/
 │   ├── pipeline/rancangan_pipeline.md
 │   ├── api/intent.md, rag.md
-│   └── deploy/render.md
+│   └── deploy/railway.md, render.md
 └── Dockerfile              # image untuk deploy (Python 3.14.6)
 ```
 

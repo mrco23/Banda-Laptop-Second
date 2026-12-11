@@ -11,7 +11,9 @@ MODELS_DIR = ML_DIR / "models"
 REPORTS_DIR = ML_DIR / "reports"
 
 # Tahap 1 — sumber data. Dataset tidak disimpan di Git (216 MB); arahkan dengan env INTENT_DATA jika perlu.
-DEFAULT_DATA = Path(os.environ.get("INTENT_DATA", ML_DIR.parents[1] / "Dataset" / "dataset UMKM Final.xlsx"))
+# Default: <Capstone>/Dataset/ di luar repo. `.parent.parent` (bukan `.parents[1]`) supaya tidak error saat
+# ML_DIR berada dekat root, mis. /app di container. API tidak membaca dataset, jadi path ini cukup valid.
+DEFAULT_DATA = Path(os.environ.get("INTENT_DATA", ML_DIR.parent.parent / "Dataset" / "dataset UMKM Final.xlsx"))
 MAIN_SHEET = "data pertanyaan 40 intens"
 EXTRA_TEST_SHEET = "data uji tambahan"
 LABEL_COL = "intent_utama"
