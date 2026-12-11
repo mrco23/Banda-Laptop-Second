@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
 import { useUnits } from '../store/UnitsContext.jsx'
 import { isReady } from '../lib/format.js'
+import { Navigate } from 'react-router'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -11,12 +12,13 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SUCCESS_DELAY_MS = 900
 const LEAVE_DELAY_MS = 250
 
-// UI only: any valid-looking email and non-empty password "logs in" until real auth is added.
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { units } = useUnits()
+  const { units, login, admin, loading } = useUnits()
+  const [submitting, setSubmitting] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const [errors, setErrors] = useState({})
   const [success, setSuccess] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -31,13 +33,27 @@ export default function LoginPage() {
     }
   }, [success, navigate])
 
-  const submit = (event) => {
+  if (!loading && admin && !success) {
+  return <Navigate to="/admin" replace />
+  }
+
+  const submit = async (event) => {
     event.preventDefault()
     const nextErrors = {}
     if (!EMAIL_PATTERN.test(email)) nextErrors.email = 'Masukkan alamat email yang valid.'
     if (!password.trim()) nextErrors.password = 'Password wajib diisi.'
     setErrors(nextErrors)
-    if (!Object.keys(nextErrors).length) setSuccess(true)
+    if (Object.keys(nextErrors).length) return
+
+    setSubmitting(true)
+    try {
+      await login(email.trim(), password, rememberMe)
+      setSuccess(true)
+    } catch (err) {
+      setErrors({ password: err.message || 'Email atau password salah.' })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -100,10 +116,19 @@ export default function LoginPage() {
                   {errors.password && <small>{errors.password}</small>}
                 </label>
                 <div className="forgot-row">
-                  <label><input type="checkbox" /> <span>Ingat saya</span></label>
-                  <Link to="/login">Lupa password?</Link>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(event) => setRememberMe(event.target.checked)}
+                    />{' '}
+                    <span>Ingat saya</span>
+                  </label>
+                  {/* <Link to="/login">Lupa password?</Link> */}
                 </div>
-                <button className="login-submit" type="submit">Masuk <Icon name="arrow" size={18} /></button>
+                <button className="login-submit" type="submit" disabled={submitting}>
+                  {submitting ? 'Memproses...' : 'Masuk'} <Icon name="arrow" size={18} />
+                </button>
                 <p className="admin-note"><Icon name="shield" size={18} /> Halaman ini hanya dapat diakses oleh pengelola Banda Laptop Second.</p>
               </form>
             )}

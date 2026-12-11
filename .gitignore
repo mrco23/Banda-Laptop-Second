@@ -1,0 +1,9 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.env
+
+# OS & Editors
+.DS_Store
+Thumbs.db

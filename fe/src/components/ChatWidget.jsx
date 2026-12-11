@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import Icon from './Icon.jsx'
-import { waLink } from '../lib/format.js'
+import { rupiah, waLink } from '../lib/format.js'
+import { api } from '../lib/api.js'
 
 const QUICK_QUESTIONS = [
   'Cari laptop untuk kuliah',
@@ -10,17 +12,50 @@ const QUICK_QUESTIONS = [
   'Tanya spesifikasi produk',
 ]
 
-// UI only for now: replies are placeholders until the intent model + OpenAI backend is connected.
+function formatTime() {
+  return new Date().toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 export default function ChatWidget({ open, setOpen, waNumber }) {
   const [message, setMessage] = useState('')
-  const [sent, setSent] = useState(false)
+  const [messages, setMessages] = useState([])
+  const [sending, setSending] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [dimensions, setDimensions] = useState(null)
 
-  const submit = () => {
-    if (message.trim()) {
-      setSent(true)
-      setMessage('')
+  const submit = async (overrideText) => {
+    const text = (typeof overrideText === 'string' ? overrideText : message).trim()
+    if (!text || sending) return
+
+    setMessages((prev) => [...prev, { sender: 'user', text, time: formatTime() }])
+    setMessage('')
+    setSending(true)
+
+    try {
+      const res = await api.sendChat(text)
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: 'ai',
+          text: res.reply,
+          units: res.recommended_units || [],
+          time: formatTime(),
+        },
+      ])
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: 'ai',
+          text: 'Maaf, asisten sedang mengalami gangguan. Silakan hubungi penjual via WhatsApp untuk informasi stok terbaru.',
+          time: formatTime(),
+        },
+      ])
+    } finally {
+      setSending(false)
     }
   }
 
@@ -98,23 +133,45 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
       <div className="chat-body">
         <div className="ai-message">
           Halo! Saya asisten virtual Banda Laptop Second. Saya siap membantu menemukan laptop yang sesuai kebutuhan Anda.
-          <small>10:24</small>
+          <small>Online</small>
         </div>
         <p className="quick-label">Pertanyaan cepat</p>
         <div className="quick-actions">
           {QUICK_QUESTIONS.map((item) => (
-            <button key={item} onClick={() => setMessage(item)}>{item}</button>
+            <button key={item} onClick={() => submit(item)} disabled={sending}>{item}</button>
           ))}
         </div>
-        <div className="user-message">Saya mencari laptop untuk kuliah dengan budget Rp6 juta.<small>10:25</small></div>
-        <div className="ai-message">
-          Baik! Saya bisa membantu mencari laptop yang sesuai dengan budget Anda. Apakah Anda lebih mengutamakan performa, kapasitas RAM, atau daya tahan baterai?
-          <small>10:25</small>
-        </div>
-        {sent && (
+        {messages.map((msg, index) => (
+          <div key={index} className={msg.sender === 'user' ? 'user-message' : 'ai-message'}>
+            {msg.text}
+            {msg.units?.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
+                {msg.units.map((u) => (
+                  <Link
+                    key={u.id_unit}
+                    to={`/unit/${u.id_unit}`}
+                    style={{
+                      display: 'block',
+                      padding: '0.45rem 0.65rem',
+                      borderRadius: 8,
+                      background: 'rgba(15, 23, 42, 0.06)',
+                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    {u.merek} {u.tipe} · {rupiah(u.harga_jual)}
+                  </Link>
+                ))}
+              </div>
+            )}
+            <small>{msg.time}</small>
+          </div>
+        ))}
+        {sending && (
           <div className="ai-message">
-            Terima kasih! Fitur chatbot sedang disiapkan. Untuk saat ini, silakan hubungi penjual via WhatsApp untuk informasi stok terbaru.
-            <small>Baru saja</small>
+            Sedang mengetik...
+            <small>...</small>
           </div>
         )}
       </div>
@@ -124,8 +181,11 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           onChange={(event) => setMessage(event.target.value)}
           onKeyDown={(event) => event.key === 'Enter' && submit()}
           placeholder="Tanyakan sesuatu tentang laptop..."
+          disabled={sending}
         />
-        <button onClick={submit} aria-label="Kirim pesan"><Icon name="send" size={18} /></button>
+        <button onClick={() => submit()} disabled={sending} aria-label="Kirim pesan">
+          <Icon name="send" size={18} />
+        </button>
       </div>
       <a className="chat-whatsapp" href={waLink(waNumber)} target="_blank" rel="noreferrer">
         <Icon name="whatsapp" size={17} /> Hubungi Penjual via WhatsApp

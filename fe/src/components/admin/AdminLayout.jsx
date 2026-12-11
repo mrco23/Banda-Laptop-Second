@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import Icon from '../Icon.jsx'
 import Logo from '../Logo.jsx'
+import { useUnits } from '../../store/UnitsContext.jsx'
 
 const NAV_ITEMS = [
   { to: '/admin', end: true, icon: 'dashboard', label: 'Dashboard' },
@@ -26,7 +27,11 @@ function initialCollapsed() {
 }
 
 export default function AdminLayout() {
+  const { admin, loading } = useUnits()
   const [collapsed, setCollapsed] = useState(initialCollapsed)
+
+  if (loading) return null
+  if (!admin) return <Navigate to="/login" replace />
 
   const toggleSidebar = () => {
     const next = !collapsed
@@ -68,7 +73,10 @@ export default function AdminLayout() {
         </nav>
         <div className="admin-user">
           <div>BL</div>
-          <span><strong>Admin Toko</strong><small>Pengelola produk</small></span>
+          <span>
+            <strong>Admin Toko</strong>
+            <small>{admin.email || 'Pengelola produk'}</small>
+          </span>
         </div>
       </aside>
       <button type="button" className="sidebar-backdrop" aria-label="Tutup sidebar" tabIndex={-1} onClick={() => setCollapsed(true)} />
@@ -81,10 +89,20 @@ export default function AdminLayout() {
 
 export function AdminHeader({ kicker, title }) {
   const navigate = useNavigate()
+  const { logout } = useUnits()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
+
   return (
     <header>
       <div><span>{kicker}</span><h2>{title}</h2></div>
-      <button onClick={() => navigate('/')}><Icon name="x" /> Tutup Dashboard</button>
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <button type="button" onClick={() => navigate('/')}><Icon name="x" /> Tutup Dashboard</button>
+        <button type="button" onClick={handleLogout}><Icon name="arrow" /> Logout</button>
+      </div>
     </header>
   )
 }
