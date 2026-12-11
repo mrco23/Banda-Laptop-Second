@@ -1,15 +1,12 @@
-# Intent API — Dokumentasi
+# be/ — REST API FastAPI
 
-REST API (FastAPI) yang menebak **jenis pertanyaan** (intent) calon pembeli Banda Laptop Second.
-API ini hanya mengklasifikasi; jawaban ke pembeli disusun oleh backend Express berdasarkan intent yang dikembalikan.
+Kode server yang menyajikan model intent dan fitur RAG. Kontrak API untuk tim Full-stack ada di
+`ml/docs/api/`:
 
-```
-Frontend (React) ──► Backend Express ──► Intent API (FastAPI) ──► model intent (v2)
-```
-
-Frontend **tidak** memanggil API ini secara langsung.
-
----
+| Dokumen | Endpoint |
+|---|---|
+| [`../docs/api/intent.md`](../docs/api/intent.md) | `POST /api/v1/predict` |
+| [`../docs/api/rag.md`](../docs/api/rag.md) | `POST /api/v1/extract`, `POST /api/v1/answer` |
 
 ## Menjalankan
 
@@ -17,176 +14,67 @@ Dari folder `ml/` (bukan dari `ml/be/`):
 
 ```powershell
 pip install -r be/requirements.txt
+python -m be.ingest                          # sekali, dan setiap isi knowledge/ berubah
 uvicorn be.main:app --reload --port 8000
 ```
 
-| | |
-|---|---|
-| Base URL lokal | `http://localhost:8000` |
-| Swagger (bisa dicoba langsung) | `http://localhost:8000/docs` |
-| Spesifikasi OpenAPI | `http://localhost:8000/openapi.json` |
-| Python | 3.14.6 (sama dengan saat training) |
-| Lokasi model | `ml/models/` — bisa diganti dengan env `INTENT_MODELS_DIR` |
+Swagger (bisa dicoba langsung): `http://localhost:8000/docs`. Cara menguji dengan Bruno ada di
+[bagian di bawah](#uji-dengan-bruno).
 
-Model dimuat **sekali** saat server menyala. Jika gagal dimuat, server tetap hidup dan setiap request
-dijawab `503 MODEL_BELUM_SIAP`.
+### Persiapan RAG
 
----
+1. Buat `ml/.env` dari [`../.env.example`](../.env.example) dan isi `GEMINI_API_KEY` dari Google AI Studio.
+   File ini tidak ikut Git; saat deploy, isi sebagai environment variable layanan hosting.
+2. Lengkapi bagian `[ISI ...]` di [`../knowledge/toko_dan_garansi.md`](../knowledge/toko_dan_garansi.md).
+   Bagian yang masih berisi `[ISI ...]` dilewati saat ingest.
+3. Jalankan `python -m be.ingest`, lalu restart server.
 
-## Endpoint
+Tanpa API key, `/extract` dan `/answer` menjawab `503 GEMINI_BELUM_SIAP`, tapi `/predict` tetap jalan.
+Tanpa indeks, `/answer` tetap menjawab dari data unit saja (ada keterangan di `catatan`).
 
-### `POST /api/v1/predict`
+### Pengaturan (`ml/.env`)
 
-Menebak intent satu pertanyaan.
-
-**Request**
-
-| Header | Nilai |
-|---|---|
-| `Content-Type` | `application/json` |
-
-| Kolom | Tipe | Wajib | Keterangan |
-|---|---|---|---|
-| `pertanyaan` | string | ya | Teks mentah dari pembeli, 1–500 karakter. Tidak perlu dirapikan dulu (slang, emoji, typo ditangani model) |
-
-```json
-{ "pertanyaan": "brp harga thinkpad t14 bg?" }
-```
-
-**Response `200 OK`**
-
-| Kolom | Tipe | Keterangan |
+| Variabel | Default | Keterangan |
 |---|---|---|
-| `intent` | string | Intent dengan probabilitas tertinggi (salah satu dari 10 intent di bawah) |
-| `confidence` | number | Probabilitas intent teratas, 0–1 |
-| `ragu` | boolean | `true` jika `confidence` < `ambang`. Backend **sebaiknya tidak** menjawab sesuai intent, tapi bertanya balik atau mengarahkan ke WhatsApp penjual |
-| `ambang` | number | Ambang keyakinan model (dari `models/metadata.json`) |
-| `top` | array | 3 intent teratas: `[{ "intent": string, "score": number }]` |
-| `model_version` | string | Versi model yang dipakai, mis. `v2` |
+| `GEMINI_API_KEY` | (kosong) | Wajib untuk endpoint RAG |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | `gemini-2.5-flash` sudah tidak tersedia untuk akun baru |
+| `GEMINI_EMBED_MODEL` | `gemini-embedding-001` | Jika diganti, jalankan ulang `python -m be.ingest` |
+| `GEMINI_EMBED_DIM` | `768` | Jika diganti, jalankan ulang `python -m be.ingest` |
+| `GEMINI_TIMEOUT_MS` | `30000` | Per panggilan; 429/500/503 dicoba ulang otomatis 3× |
+| `RAG_TOP_K` | `3` | Jumlah potongan knowledge base maksimal per jawaban |
+| `RAG_MIN_SCORE` | `0.62` | Potongan dengan kemiripan cosine di bawah ini diabaikan |
+| `INTENT_MODELS_DIR` | `ml/models` | Lokasi model intent |
 
-```json
-{
-  "intent": "tanya_harga",
-  "confidence": 0.9988,
-  "ragu": false,
-  "ambang": 0.4816,
-  "top": [
-    { "intent": "tanya_harga", "score": 0.9988 },
-    { "intent": "tanya_spesifikasi", "score": 0.0007 },
-    { "intent": "minta_kontak_penjual", "score": 0.0001 }
-  ],
-  "model_version": "v2"
-}
-```
+### Cara kerja RAG
 
----
-
-## Error
-
-Semua error memakai bentuk yang sama:
-
-```json
-{ "error": { "kode": "PERTANYAAN_KOSONG", "pesan": "Pertanyaan tidak boleh kosong." } }
-```
-
-| Status | `kode` | Kapan |
+| Komponen | Isi | File |
 |---|---|---|
-| 400 | `FORMAT_TIDAK_VALID` | Body bukan JSON, tidak ada kolom `pertanyaan`, atau `pertanyaan` bukan teks |
-| 400 | `PERTANYAAN_KOSONG` | Teks kosong atau hanya spasi |
-| 400 | `PERTANYAAN_TERLALU_PANJANG` | Lebih dari 500 karakter |
-| 503 | `MODEL_BELUM_SIAP` | Model gagal dimuat saat server menyala |
-| 500 | `KESALAHAN_SERVER` | Error tak terduga di server |
+| Model generation | Gemini, output JSON sesuai skema Pydantic | `services/gemini_service.py` |
+| Model embedding | `gemini-embedding-001`, 768 dimensi, dinormalisasi | `services/gemini_service.py` |
+| Vector database | FAISS `IndexFlatIP` (cosine), disimpan di `knowledge/_index/index.faiss` + `chunks.json` | `services/knowledge_service.py` |
+| Knowledge base | Markdown dipotong per heading (±1.200 karakter, overlap 200) | `../knowledge/*.md`, `ingest.py` |
+| Prompt dan pemeriksaan | System prompt + contoh few-shot, teks pembeli diapit tag, cek nominal harga (`_check_prices`) dan id unit | `services/rag_service.py` |
 
-Gunakan `kode` (bukan `pesan`) untuk logika di backend; `pesan` bisa berubah.
+## Model intent
 
-> Halaman Swagger juga menampilkan skema `422 HTTPValidationError` bawaan FastAPI. Itu hanya tampilan
-> dokumentasi: API sebenarnya mengembalikan `400 FORMAT_TIDAK_VALID`.
-
----
-
-## Daftar intent
-
-| Intent | Contoh | Saran penanganan di backend |
-|---|---|---|
-| `tanya_harga` | "brp harga t14 bg?" | Ambil harga dari database |
-| `tanya_ketersediaan` | "masih ready bg?" | Cek `status` stok di database |
-| `tanya_spesifikasi` | "ram nya berapa?" | Ambil data unit dari database → OpenAI untuk penjelasan |
-| `rekomendasi` | "budget 5jt buat kuliah apa?" | Filter unit di database → OpenAI untuk rekomendasi |
-| `tanya_kondisi` | "baterai nya masih awet?" | Data kondisi unit + template garansi |
-| `info_toko` | "lokasi toko dimana?" | Template FAQ toko |
-| `minta_kontak_penjual` | "minta no wa nya" | Template + link WhatsApp |
-| `sapaan` | "assalamualaikum" | Template sapaan |
-| `klarifikasi` | "maksudnya gimana?" | Template "boleh dijelaskan lagi kak?" |
-| `di_luar_konteks` | "siapa presiden indonesia?" | Template penolakan sopan |
-
-API **tidak** mengenali laptop mana yang ditanya ("T14 Gen 2"); itu tugas backend
-(mis. mencocokkan teks dengan daftar `tipe` di database, atau memakai `id_unit` halaman yang sedang dibuka).
-
----
-
-## Contoh pemanggilan
-
-**PowerShell**
-
-```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/v1/predict -ContentType "application/json" -Body '{"pertanyaan":"masih ready bg?"}'
-```
-
-**curl**
-
-```bash
-curl -X POST http://localhost:8000/api/v1/predict \
-  -H "Content-Type: application/json" \
-  -d '{"pertanyaan":"masih ready bg?"}'
-```
-
-**Backend Express (Node 18+)** — dengan batas waktu 5 detik dan jawaban cadangan jika API gagal:
-
-```js
-const INTENT_API_URL = process.env.INTENT_API_URL ?? "http://localhost:8000";
-const FALLBACK = "Maaf kak, asisten sedang gangguan. Silakan chat WA penjual ya 🙏";
-
-async function tebakIntent(pertanyaan) {
-  try {
-    const res = await fetch(`${INTENT_API_URL}/api/v1/predict`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pertanyaan }),
-      signal: AbortSignal.timeout(5000), // server gratis bisa lambat saat "bangun"
-    });
-    const data = await res.json();
-    if (!res.ok) return { error: data.error }; // 400/503/500 -> { kode, pesan }
-    return data;
-  } catch {
-    return { error: { kode: "API_TIDAK_TERJANGKAU", pesan: FALLBACK } };
-  }
-}
-
-// Pemakaian
-const hasil = await tebakIntent("brp harga t14 bg?");
-if (hasil.error) {
-  // kirim FALLBACK atau pesan validasi ke pembeli
-} else if (hasil.ragu) {
-  // "Maaf kak, maksudnya gimana ya? Atau bisa langsung chat WA penjual 🙏"
-} else {
-  switch (hasil.intent) {
-    case "tanya_harga": /* query database */ break;
-    // ...
-  }
-}
-```
-
-`API_TIDAK_TERJANGKAU` adalah kode buatan Express sendiri (bukan dari API) untuk timeout atau server mati.
-
----
+- Model dibaca dari `ml/models/` (`intent_model.joblib` + `metadata.json`) **sekali** saat server menyala.
+  Jika gagal dimuat, server tetap hidup dan `/predict` menjawab `503 MODEL_BELUM_SIAP`.
+- **Ganti model:** jalankan ulang pipeline (`python -m intent_classifier.train` dari `ml/`) lalu restart server.
+  `model_version` dan `ambang` di response ikut berubah otomatis.
+- **Versi dikunci:** Python 3.14.6 dan library di `ml/requirements.txt`, karena file `.joblib` tidak dijamin
+  terbaca di versi lain. Server deploy harus memakai versi yang sama.
+- Belum ada autentikasi. Saat deploy, jangan publikasikan URL API ini di frontend; cukup backend Express yang memanggilnya.
+- Setiap request dicatat di log (method, path, status, durasi).
 
 ## Uji dengan Bruno
 
-Koleksi Bruno ada di [`bruno/`](bruno/): 7 request (4 contoh intent + 3 kasus error), masing-masing dengan test otomatis.
+Koleksi di [`bruno/`](bruno/): 9 request (4 contoh intent, 3 kasus error, 2 RAG yang butuh `GEMINI_API_KEY`),
+masing-masing dengan test otomatis.
 
-**Aplikasi Bruno (GUI):** *Open Collection* → pilih folder `ml/be/bruno` → pilih environment **local** di pojok kanan atas → klik request → *Send* (Ctrl+Enter). Hasil test ada di tab *Tests*.
+**Aplikasi Bruno (GUI):** *Open Collection* → pilih folder `ml/be/bruno` → pilih environment **local**
+di pojok kanan atas → klik request → *Send* (Ctrl+Enter). Hasil test ada di tab *Tests*.
 
-**CLI** (butuh Node.js; server API harus sudah jalan):
+**CLI** (butuh Node.js; server harus sudah jalan), dari folder `ml/`:
 
 ```powershell
 cd be/bruno
@@ -195,44 +83,50 @@ npx @usebruno/cli run --env local
 
 Jika server jalan di port lain, tambahkan `--env-var baseUrl=http://localhost:8001`.
 
----
+## Deploy ke Render
 
-## Catatan
+Langkah lengkap (akun, Blueprint, API key, uji URL, perawatan, troubleshooting):
+[`../docs/deploy/render.md`](../docs/deploy/render.md).
 
-- **Ganti model:** jalankan ulang pipeline (`python -m intent_classifier.train` dari `ml/`) lalu restart server.
-  `model_version` dan `ambang` di response ikut berubah otomatis.
-- **Versi library dikunci** di `ml/requirements.txt`; file `.joblib` tidak dijamin terbaca di versi lain.
-- Belum ada autentikasi. Saat deploy, jangan publikasikan URL API ini di frontend; cukup backend Express yang memanggilnya.
-- Rancangan model: [`../docs/rancangan_pipeline.md`](../docs/rancangan_pipeline.md).
-- Setiap response membawa header `X-Process-Time-Ms` (lama proses di server), dan setiap request dicatat di log.
-
----
+Ringkasnya: [`../Dockerfile`](../Dockerfile) (Python 3.14.6) + [`../../render.yaml`](../../render.yaml)
+(branch `ml`, plan free, Singapore, health check `/health`). Saat container menyala,
+`python -m be.ingest --if-missing` membangun indeks FAISS karena indeks tidak ikut Git.
 
 ## Struktur kode
 
 ```
 be/
-├── main.py                  # titik masuk: create_app(), daftarkan middleware, error handler, router
+├── main.py                  # titik masuk: create_app(), lifespan memuat model + RAG, middleware, router
+├── ingest.py                # python -m be.ingest [--if-missing]: bangun indeks FAISS dari ../knowledge/*.md
 ├── core/
-│   ├── config.py            # pengaturan (judul, prefix /api/v1, MODELS_DIR, MAX_LENGTH, TOP_K)
-│   ├── dependencies.py      # get_intent_service() untuk Depends
+│   ├── config.py            # pengaturan (prefix /api/v1, MODELS_DIR, Gemini, RAG) dari env / .env
+│   ├── dependencies.py      # get_intent_service(), get_rag_service() untuk Depends
 │   └── errors.py            # ApiError + handler → {"error": {"kode", "pesan"}}
 ├── schemas/                 # bentuk request & response (Pydantic)
 │   ├── predict.py
+│   ├── rag.py               # ExtractRequest/SearchFilter, AnswerRequest/Unit/AnswerResponse
 │   └── error.py
 ├── services/
-│   └── intent_service.py    # memuat model, validasi pertanyaan, prediksi (tanpa urusan HTTP)
+│   ├── intent_service.py    # memuat model, validasi pertanyaan, prediksi (tanpa urusan HTTP)
+│   ├── gemini_service.py    # klien Gemini: JSON terstruktur + embedding, retry, error → ApiError
+│   ├── knowledge_service.py # potong Markdown, simpan/muat indeks FAISS, cari potongan
+│   └── rag_service.py       # prompt, ekstraksi kriteria, jawaban + pemeriksaan harga
 ├── controllers/
-│   └── predict_controller.py  # handler predict(): ambil body → panggil IntentService
+│   ├── predict_controller.py  # handler predict() → IntentService
+│   └── rag_controller.py      # handler extract() dan answer() → RagService
 ├── routes/
 │   ├── __init__.py          # api_router: gabungan semua router
-│   └── predict_routes.py    # POST /predict → predict_controller.predict (+ skema Swagger)
-└── middleware/
-    └── request_logging.py   # log method/path/status/durasi + header X-Process-Time-Ms
+│   ├── predict_routes.py    # POST /predict (+ skema Swagger)
+│   └── rag_routes.py        # POST /extract, POST /answer
+├── middleware/
+│   └── request_logging.py   # log method/path/status/durasi + header X-Process-Time-Ms
+└── bruno/                   # koleksi uji API
 ```
 
 Alur satu request: `middleware` → `routes` (cocokkan URL) → `controllers` (validasi body oleh `schemas`)
-→ `services` → model. Error dari service dilempar sebagai `ApiError` lalu diubah menjadi JSON oleh `core/errors.py`.
+→ `services` → model / Gemini. Error dari service dilempar sebagai `ApiError` lalu diubah menjadi JSON
+oleh `core/errors.py`.
 
 Menambah endpoint baru: buat schema di `schemas/`, logika di `services/`, handler di `controllers/`,
-daftarkan URL-nya di file baru `routes/<nama>_routes.py`, lalu sertakan router itu di `routes/__init__.py`.
+daftarkan URL-nya di file baru `routes/<nama>_routes.py`, sertakan router itu di `routes/__init__.py`,
+lalu dokumentasikan kontraknya di `ml/docs/api/`.
