@@ -3,3 +3,7 @@ __pycache__/
 .ipynb_checkpoints/
 # Dataset tidak disimpan di Git (216 MB, melebihi batas GitHub 100 MB)
 *.xlsx
+
+# Rahasia dan indeks RAG hasil generate (python -m be.ingest)
+.env
+knowledge/_index/
