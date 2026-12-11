@@ -1,0 +1,45 @@
+meta {
+  name: RAG - answer
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/answer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pertanyaan": "budget 5jt buat kuliah enaknya apa kak",
+    "intent": "rekomendasi",
+    "units": [
+      { "id": 1, "nama": "Lenovo ThinkPad T480", "harga": 4750000, "status": "ready",
+        "spesifikasi": { "cpu": "Intel Core i5-8350U", "ram": "8 GB", "storage": "256 GB SSD", "layar": "14 inci FHD" },
+        "kondisi": "mulus, baterai 85%", "garansi": "1 bulan" },
+      { "id": 2, "nama": "Dell Latitude 7490", "harga": 4500000, "status": "ready",
+        "spesifikasi": { "cpu": "Intel Core i5-8250U", "ram": "8 GB", "storage": "256 GB SSD", "layar": "14 inci HD" },
+        "kondisi": "lecet pemakaian di cover", "garansi": "1 bulan" }
+    ],
+    "riwayat": []
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("format response lengkap", function () {
+    const b = res.getBody();
+    expect(b).to.have.all.keys("jawaban", "unit_ids", "perlu_penjual", "perlu_cek", "catatan", "sumber", "model");
+    expect(b.jawaban).to.be.a("string").and.not.be.empty;
+  });
+
+  test("hanya menyebut unit yang dikirim, tanpa harga karangan", function () {
+    const b = res.getBody();
+    b.unit_ids.forEach(id => expect(["1", "2"]).to.include(id));
+    expect(b.perlu_cek).to.equal(false);
+  });
+}

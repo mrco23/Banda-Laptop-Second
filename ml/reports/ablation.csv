@@ -1,0 +1,4 @@
+varian,f1_macro,f1_macro_asli,f1_klarifikasi,f1_di_luar_konteks,f1_tanya_kondisi
+lengkap (preprocessing + balanced),0.9210736274578019,0.7964285714285715,,,0.8
+tanpa preprocessing,0.8515306122448979,0.7054421768707482,,,0.4
+tanpa class_weight,0.9165384800655116,0.7869047619047619,,,0.8

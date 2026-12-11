@@ -1,0 +1,25 @@
+meta {
+  name: Error - format tidak valid
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  { "teks": "kolom pertanyaan tidak ada" }
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("kode error = FORMAT_TIDAK_VALID", function () {
+    expect(res.getBody().error.kode).to.equal("FORMAT_TIDAK_VALID");
+  });
+}

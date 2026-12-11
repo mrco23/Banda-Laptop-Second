@@ -1,0 +1,29 @@
+meta {
+  name: Error - terlalu panjang
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  { "pertanyaan": "diisi oleh script pre-request" }
+}
+
+script:pre-request {
+  req.setBody({ pertanyaan: "a".repeat(501) });
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("kode error = PERTANYAAN_TERLALU_PANJANG", function () {
+    expect(res.getBody().error.kode).to.equal("PERTANYAAN_TERLALU_PANJANG");
+  });
+}

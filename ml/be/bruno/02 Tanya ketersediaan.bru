@@ -1,0 +1,33 @@
+meta {
+  name: Tanya ketersediaan
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  { "pertanyaan": "masih ready bg?" }
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("intent = tanya_ketersediaan", function () {
+    expect(res.getBody().intent).to.equal("tanya_ketersediaan");
+  });
+
+  test("format response lengkap", function () {
+    const b = res.getBody();
+    expect(b).to.have.all.keys("intent", "confidence", "ragu", "ambang", "top", "model_version");
+    expect(b.confidence).to.be.within(0, 1);
+    expect(b.ragu).to.equal(b.confidence < b.ambang);
+    expect(b.top).to.have.lengthOf(3);
+  });
+}

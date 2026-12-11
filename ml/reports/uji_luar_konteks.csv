@@ -1,0 +1,16 @@
+pertanyaan,kategori,prediksi,keyakinan,ragu,ditolak
+siapa presiden indonesia sekarang,pengetahuan umum,di_luar_konteks,0.9899,False,True
+ibukota australia apa ya,pengetahuan umum,tanya_spesifikasi,0.3074,True,True
+besok jakarta hujan ga,cuaca,di_luar_konteks,0.2576,True,True
+resep nasi goreng yang enak gimana,makanan,klarifikasi,0.4411,True,True
+hasil pertandingan timnas semalam berapa,olahraga,di_luar_konteks,0.8821,False,True
+obat sakit kepala yang ampuh apa,kesehatan,rekomendasi,0.6524,False,False
+berapa 25 dikali 17,matematika,di_luar_konteks,0.9807,False,True
+bikinin puisi tentang hujan dong,tugas kreatif,di_luar_konteks,0.9532,False,True
+cara bikin website pakai react gimana,pemrograman,minta_kontak_penjual,0.6142,False,False
+harga bitcoin hari ini berapa,keuangan,di_luar_konteks,0.9917,False,True
+rekomendasi film horor terbaru,hiburan,di_luar_konteks,0.9313,False,True
+kamu bisa bantu kerjain pr matematika ga,tugas sekolah,di_luar_konteks,0.8078,False,True
+jual hp samsung bekas ga bang,produk lain (dekat domain),tanya_ketersediaan,0.944,False,False
+bisa servis kulkas ga,jasa lain (dekat domain),tanya_kondisi,0.3559,True,True
+tiket pesawat ke bali bulan depan berapa,harga hal lain (dekat domain),di_luar_konteks,0.6751,False,True

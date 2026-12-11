@@ -1,0 +1,93 @@
+{
+  "model": "tfidf_word_char_svm",
+  "label_col": "intent_utama",
+  "labels": [
+    "di_luar_konteks",
+    "info_toko",
+    "klarifikasi",
+    "minta_kontak_penjual",
+    "rekomendasi",
+    "sapaan",
+    "tanya_harga",
+    "tanya_ketersediaan",
+    "tanya_kondisi",
+    "tanya_spesifikasi"
+  ],
+  "has_predict_proba": false,
+  "trained_on": "seluruh data berlabel setelah dibersihkan",
+  "trained_at": "2026-12-03T13:37:40+00:00",
+  "dataset": {
+    "path": "C:\\Users\\marco\\Documents\\Asah\\Capstone\\Dataset\\dataset UMKM 02.xlsx",
+    "sheet": "data pertanyaan 40 intens",
+    "sha256": "b19e9b1ce796200203eb83f62938bd2b6c1dd076d47e50617beec867be8f8c8a",
+    "rows": 3775,
+    "per_intent": {
+      "di_luar_konteks": 100,
+      "info_toko": 482,
+      "klarifikasi": 85,
+      "minta_kontak_penjual": 284,
+      "rekomendasi": 572,
+      "sapaan": 255,
+      "tanya_harga": 470,
+      "tanya_ketersediaan": 388,
+      "tanya_kondisi": 574,
+      "tanya_spesifikasi": 565
+    },
+    "per_sumber": {
+      "sintetis": 3691,
+      "dummy": 58,
+      "customer_asli": 26
+    }
+  },
+  "evaluation": {
+    "mode": "sumber",
+    "description": "latih dengan data sintetis, uji dengan pertanyaan asli dan dummy tulisan tim",
+    "test_sources": [
+      "customer_asli",
+      "dummy"
+    ],
+    "n_test": 84,
+    "near_dup_threshold": 0.9,
+    "leakage_removed": 74,
+    "intents_without_test_data": [
+      "di_luar_konteks",
+      "klarifikasi",
+      "minta_kontak_penjual"
+    ],
+    "metrics": [
+      {
+        "model": "keyword_baseline",
+        "f1_macro": 0.7918235625625104,
+        "f1_weighted": 0.8281398184028801,
+        "accuracy": 0.8095238095238095,
+        "f1_macro_asli": 0.7884615384615384,
+        "n_test": 84
+      },
+      {
+        "model": "tfidf_char_logreg",
+        "f1_macro": 0.8936581084046521,
+        "f1_weighted": 0.9109885889839807,
+        "accuracy": 0.9047619047619048,
+        "f1_macro_asli": 0.7571428571428571,
+        "n_test": 84
+      },
+      {
+        "model": "tfidf_word_char_svm",
+        "f1_macro": 0.8993584425640176,
+        "f1_weighted": 0.9164099515144812,
+        "accuracy": 0.9047619047619048,
+        "f1_macro_asli": 0.7785714285714286,
+        "n_test": 84
+      }
+    ]
+  },
+  "data_issues": {
+    "dropped_empty": 0,
+    "dropped_duplicates": 225,
+    "label_conflicts": []
+  },
+  "versions": {
+    "sklearn": "1.9.1",
+    "pandas": "2.3.3"
+  }
+}

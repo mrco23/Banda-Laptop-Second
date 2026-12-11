@@ -1,0 +1,10 @@
+{
+  "terpilih": "tfidf_logreg",
+  "alasan": [
+    "Lolos semua target yang terukur: ['tfidf_logreg', 'tfidf_svm'].",
+    "Selisih F1 macro 0.001 < 0.03: dianggap setara, pakai tie-breaker.",
+    "(a) Keduanya memberi probabilitas (SVM dikalibrasi) -> belum ada pemenang.",
+    "(b) Penolakan di luar konteks belum terukur atau sama -> belum ada pemenang.",
+    "(c) tfidf_logreg lebih kecil/cepat (1.2 MB, 1.1 ms)."
+  ]
+}
