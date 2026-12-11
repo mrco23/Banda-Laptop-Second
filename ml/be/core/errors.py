@@ -28,7 +28,11 @@ async def _api_error(request: Request, exc: ApiError) -> JSONResponse:
 
 
 async def _invalid_body(request: Request, exc: RequestValidationError) -> JSONResponse:
-    return error_response(400, "FORMAT_TIDAK_VALID", 'Body harus JSON berisi kolom "pertanyaan" bertipe teks.')
+    if request.url.path.endswith("/predict"):
+        return error_response(400, "FORMAT_TIDAK_VALID", 'Body harus JSON berisi kolom "pertanyaan" bertipe teks.')
+    first = exc.errors()[0] if exc.errors() else {}
+    lokasi = ".".join(str(p) for p in first.get("loc", ()) if p != "body") or "body"
+    return error_response(400, "FORMAT_TIDAK_VALID", f"Kolom '{lokasi}' tidak valid: {first.get('msg', 'format salah')}.")
 
 
 async def _unexpected(request: Request, exc: Exception) -> JSONResponse:

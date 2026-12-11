@@ -1,3 +1,3 @@
-from . import predict_controller
+from . import predict_controller, rag_controller
 
-__all__ = ["predict_controller"]
+__all__ = ["predict_controller", "rag_controller"]
