@@ -9,6 +9,9 @@ oleh back-end aplikasi*.
 
 **Perkiraan waktu:** 20–30 menit, sebagian besar menunggu build pertama.
 
+> Render bisa meminta kartu kredit saat membuat layanan. Jika tidak punya, pakai
+> [`railway.md`](railway.md) (tanpa kartu); Dockerfile-nya sama.
+
 ---
 
 ## Gambaran singkat

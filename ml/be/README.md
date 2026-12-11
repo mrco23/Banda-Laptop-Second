@@ -83,13 +83,16 @@ npx @usebruno/cli run --env local
 
 Jika server jalan di port lain, tambahkan `--env-var baseUrl=http://localhost:8001`.
 
-## Deploy ke Render
+## Deploy
 
-Langkah lengkap (akun, Blueprint, API key, uji URL, perawatan, troubleshooting):
-[`../docs/deploy/render.md`](../docs/deploy/render.md).
+Image dibangun dari [`../Dockerfile`](../Dockerfile) (Python 3.14.6, membaca env `PORT` dari hosting).
 
-Ringkasnya: [`../Dockerfile`](../Dockerfile) (Python 3.14.6) + [`../../render.yaml`](../../render.yaml)
-(branch `ml`, plan free, Singapore, health check `/health`). Saat container menyala,
+| Hosting | Panduan | Catatan |
+|---|---|---|
+| **Railway** (dipakai) | [`../docs/deploy/railway.md`](../docs/deploy/railway.md) | Gratis tanpa kartu kredit; Root Directory `ml`, branch `ml`, healthcheck `/health` |
+| Render (alternatif) | [`../docs/deploy/render.md`](../docs/deploy/render.md) | Konfigurasi di [`../../render.yaml`](../../render.yaml); meminta kartu kredit |
+
+Saat container menyala,
 `python -m be.ingest --if-missing` membangun indeks FAISS karena indeks tidak ikut Git.
 
 ## Struktur kode
