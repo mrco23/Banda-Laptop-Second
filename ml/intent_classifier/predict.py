@@ -1,4 +1,4 @@
-"""Memuat model intent dan memprediksi pertanyaan baru (dipakai Flask).
+"""Memuat model intent dan memprediksi pertanyaan baru (dipakai API FastAPI di `be/`).
 
     from intent_classifier.predict import IntentClassifier
     clf = IntentClassifier()
