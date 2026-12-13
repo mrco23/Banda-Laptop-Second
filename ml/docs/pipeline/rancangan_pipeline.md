@@ -28,7 +28,7 @@ Ditulis **sebelum** training, supaya pemilihan model tidak ditentukan setelah me
 
 Model mengklasifikasikan pertanyaan pembeli ke **10 intent utama**, supaya backend tahu
 jawabannya diambil dari **database, template, atau LLM**
-(rencana awal OpenAI; implementasinya memakai Gemini, lihat [`../api/rag.md`](../api/rag.md)).
+(Gemini, lihat [`../api/rag.md`](../api/rag.md)).
 
 Di luar tugas model: menjawab pertanyaan, mengenali nama/tipe laptop yang ditanya
 (dikerjakan backend), dan memakai `intent_rinci` sebagai label.
@@ -639,7 +639,7 @@ Backend membaca ambang keyakinan dari metadata, tidak menuliskannya manual di ko
 ### 9.4 Mencegah model rusak saat dipindah ke server
 
 1. **Versi dikunci persis** di `requirements.txt` (misalnya `scikit-learn==1.9.1`), dan file yang
-   sama dipakai oleh Flask. Versi Python server ditentukan sama dengan saat training.
+   sama dipakai oleh server FastAPI (`be/requirements.txt`). Versi Python server ditentukan sama dengan saat training.
    Lingkungan training saat ini (9 Des 2026): Python 3.14.6, scikit-learn 1.9.1, pandas 2.3.3,
    numpy 2.5.4, joblib 1.6.0.
 2. **Uji cepat setelah menyimpan:** model dimuat ulang dari file lalu menebak 10 kalimat contoh.
@@ -647,8 +647,8 @@ Backend membaca ambang keyakinan dari metadata, tidak menuliskannya manual di ko
 
 ### 9.5 Catatan
 
-Folder `ml/` belum masuk repository Git `Banda-Laptop-Second` (yang baru berisi `fe/`, `be/`,
-`scripts/`). Dibahas di Tahap 10 bersama letak kode Flask.
+Folder `ml/` sudah masuk repository Git `Banda-Laptop-Second`, dan model disajikan lewat
+FastAPI di `ml/be/` (lihat [`../api/intent.md`](../api/intent.md)).
 
 ---
 
