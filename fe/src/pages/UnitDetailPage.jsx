@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState, ViewTransition } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import UnitImage from '../components/UnitImage.jsx'
+import { unitPhotoTransitionName, unitTitleTransitionName } from '../lib/transitionNames.js'
 import { useUnits } from '../store/UnitsContext.jsx'
 import { isReady, rupiah, statusLabel, unitName, unitWaMessage, waLink } from '../lib/format.js'
 import { useReveal } from '../lib/useReveal.js'
@@ -38,8 +39,10 @@ export default function UnitDetailPage() {
 
   useReveal([id])
 
-  useEffect(() => {
-    window.scrollTo(0, 0)
+  // Layout effect + instant: the page must already be at the top when the view transition
+  // snapshots it, otherwise the shared photo morphs toward the old scroll position.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [id])
 
   if (!unit) {
@@ -77,18 +80,21 @@ export default function UnitDetailPage() {
 
       <article className={`detail-modal unit-detail ${ready ? '' : 'is-sold'}`}>
         <div className="detail-visual">
-          <div className="detail-image" style={{ '--dir': photoDir }}>
-            {/* Directional slide: the old photo leaves toward one side while the new one enters from the other. */}
-            {prevPhoto !== null && (
-              <div key={`out-${prevPhoto}-${photoIndex}`} className="photo-slide is-leaving" onAnimationEnd={clearPrevPhoto}>
-                <UnitImage unit={unit} index={prevPhoto} />
+          {/* Shared element with the catalog card's photo. key: a new unit (via "Unit Serupa") remounts it so React pairs it with that card. */}
+          <ViewTransition key={unit.id_unit} name={unitPhotoTransitionName(unit.id_unit)} share="unit-photo">
+            <div className="detail-image" style={{ '--dir': photoDir }}>
+              {/* Directional slide: the old photo leaves toward one side while the new one enters from the other. */}
+              {prevPhoto !== null && (
+                <div key={`out-${prevPhoto}-${photoIndex}`} className="photo-slide is-leaving" onAnimationEnd={clearPrevPhoto}>
+                  <UnitImage unit={unit} index={prevPhoto} />
+                </div>
+              )}
+              <div key={`in-${photoIndex}`} className={`photo-slide ${prevPhoto !== null ? 'is-entering' : ''}`}>
+                <UnitImage unit={unit} index={photoIndex} />
               </div>
-            )}
-            <div key={`in-${photoIndex}`} className={`photo-slide ${prevPhoto !== null ? 'is-entering' : ''}`}>
-              <UnitImage unit={unit} index={photoIndex} />
+              {!ready && <span className="sold-stamp">Terjual</span>}
             </div>
-            {!ready && <span className="sold-stamp">Terjual</span>}
-          </div>
+          </ViewTransition>
           {unit.foto.length > 1 && (
             <div className="flex gap-2">
               {unit.foto.map((src, index) => (
@@ -115,7 +121,9 @@ export default function UnitDetailPage() {
             <span>{unit.merek} · {unit.id_unit}</span>
             <span className={`status inline ${ready ? 'ready' : 'sold'}`}><i />{statusLabel(unit)}</span>
           </div>
-          <h1 className="detail-title">{unitName(unit)}</h1>
+          <ViewTransition key={unit.id_unit} name={unitTitleTransitionName(unit.id_unit)} share="unit-title">
+            <h1 className="detail-title">{unitName(unit)}</h1>
+          </ViewTransition>
           <p className="detail-price">{rupiah(unit.harga_jual)}</p>
           <div className="condition-row"><span>Kondisi</span><strong>{unit.kondisi ?? 'Belum dinilai'}</strong></div>
 

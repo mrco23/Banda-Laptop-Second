@@ -407,6 +407,16 @@ button:not(.filter-popover button):hover, .footer-wa:hover { transform: translat
 @keyframes photoSlideIn { from { transform: translateX(calc(var(--dir, 1) * 100%)); } }
 @keyframes photoSlideOut { to { transform: translateX(calc(var(--dir, 1) * -35%)); opacity: .35; } }
 .unit-detail.is-sold .detail-image > .photo-slide { filter: grayscale(1); opacity: .55; }
+/* Shared element transition kartu laptop -> /unit/:id (React <ViewTransition share="unit-photo" / "unit-title">) */
+::view-transition-group(.unit-photo), ::view-transition-group(.unit-title) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+::view-transition-group(.unit-photo) { overflow: clip; border-radius: 14px; }
+::view-transition-old(.unit-photo), ::view-transition-new(.unit-photo) { width: 100%; height: 100%; object-fit: cover; }
+/* Judul diskalakan proporsional (bukan ditarik), jadi lebar elemennya mengikuti teks. */
+::view-transition-old(.unit-title), ::view-transition-new(.unit-title) { width: auto; height: 100%; }
+.product-body h3, .detail-title { width: fit-content; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 .detail-visual .thumbnail { background: white; }
 .detail-title { color: var(--navy); font-size: 25px; font-weight: 800; letter-spacing: -.6px; margin: 9px 0 5px; }
 .unit-detail.is-sold .detail-price { color: #7b889a; }
