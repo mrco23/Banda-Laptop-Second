@@ -1,0 +1,28 @@
+meta {
+  name: RAG - extract
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/extract
+  body: json
+  auth: none
+}
+
+body:json {
+  { "pertanyaan": "budget 5jt buat kuliah enaknya apa kak, kalo bisa thinkpad", "riwayat": [] }
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("budget dan merek terbaca", function () {
+    const b = res.getBody();
+    expect(b.budget_max).to.be.within(4500000, 5500000);
+    expect(b.merek).to.include("lenovo");
+    expect(b.kebutuhan).to.include("kuliah");
+  });
+}
