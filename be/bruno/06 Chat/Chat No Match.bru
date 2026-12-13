@@ -1,0 +1,31 @@
+meta {
+  name: Chat No Match
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "zzqxj"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("answers without recommending units", function () {
+    expect(res.body.reply).to.be.a("string").and.not.be.empty;
+    if (res.body.fallback) {
+      expect(res.body.recommended_units).to.deep.equal([]);
+      expect(res.body.reply).to.include("Asisten AI sedang tidak dapat dihubungi");
+    }
+  });
+}

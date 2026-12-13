@@ -1,0 +1,29 @@
+meta {
+  name: Get Settings
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/settings
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200) {
+    // Saved so "Update Settings" can write the same number back.
+    bru.setVar("originalWaNumber", res.body.wa_number);
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("returns a valid WhatsApp number", function () {
+    expect(res.body.wa_number).to.match(/^62\d{8,13}$/);
+    expect(res.body).to.have.property("updated_at");
+  });
+}

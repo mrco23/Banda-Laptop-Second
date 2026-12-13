@@ -37,10 +37,13 @@ function validate(form) {
 
 function UnitForm({ id }) {
   const navigate = useNavigate()
-  const { units, saveUnit } = useUnits()
+  const { units, saveUnit, deleteUnitImage } = useUnits()
   const existing = id ? units.find((unit) => unit.id_unit === id) : null
   const [form, setForm] = useState(() => existing ?? emptyUnit(nextUnitId(units)))
   const [errors, setErrors] = useState({})
+  const [selectedFiles, setSelectedFiles] = useState([])
+  const [saving, setSaving] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const suggestions = useMemo(
     () => ({
@@ -54,7 +57,12 @@ function UnitForm({ id }) {
     return (
       <>
         <AdminHeader kicker="Informasi Unit" title="Unit tidak ditemukan" />
-        <p className="text-sm text-slate-500">Unit {id} tidak ada. <Link className="font-semibold text-blue-600" to="/admin/produk">Kembali ke daftar unit</Link></p>
+        <p className="text-sm text-slate-500">
+          Unit {id} tidak ada.{' '}
+          <Link className="font-semibold text-blue-600" to="/admin/produk">
+            Kembali ke daftar unit
+          </Link>
+        </p>
       </>
     )
   }
@@ -65,24 +73,36 @@ function UnitForm({ id }) {
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
     const nextErrors = validate(form)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
-    saveUnit({
-      ...form,
-      merek: form.merek.trim(),
-      tipe: form.tipe.trim(),
-      prosesor: form.prosesor.trim(),
-      ram_gb: Number(form.ram_gb),
-      penyimpanan_gb: Number(form.penyimpanan_gb),
-      ukuran_layar_inci: Number(form.ukuran_layar_inci),
-      harga_jual: Number(form.harga_jual),
-      kondisi: form.kondisi || null,
-      kondisi_ringkas: form.kondisi_ringkas?.trim() || null,
-    })
-    navigate('/admin/produk')
+
+    setSaving(true)
+    setSubmitError('')
+    try {
+      await saveUnit(
+        {
+          ...form,
+          merek: form.merek.trim(),
+          tipe: form.tipe.trim(),
+          prosesor: form.prosesor.trim(),
+          ram_gb: Number(form.ram_gb),
+          penyimpanan_gb: Number(form.penyimpanan_gb),
+          ukuran_layar_inci: Number(form.ukuran_layar_inci),
+          harga_jual: Number(form.harga_jual),
+          kondisi: form.kondisi || null,
+          kondisi_ringkas: form.kondisi_ringkas?.trim() || null,
+        },
+        selectedFiles,
+      )
+      navigate('/admin/produk')
+    } catch (err) {
+      setSubmitError(err.message || 'Gagal menyimpan unit.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const field = (name, label, input, wide = false) => (
@@ -139,10 +159,45 @@ function UnitForm({ id }) {
           )}
           <label className="wide">
             Foto unit
-            <div className="upload-box is-disabled">
-              <Icon name="plus" />
-              <span><strong>Unggah foto unit</strong>Aktif setelah penyimpanan foto di backend tersedia</span>
-            </div>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
+            />
+            {selectedFiles.length > 0 && (
+              <small className="field-hint">{selectedFiles.length} foto baru siap diunggah.</small>
+            )}
+            {existing?.images?.length > 0 && (
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                {existing.images.map((img) => (
+                  <div key={img.id} style={{ position: 'relative' }}>
+                    <img
+                      src={img.image_url}
+                      alt={existing.tipe}
+                      style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 8 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => deleteUnitImage(existing.id_unit, img.id)}
+                      style={{
+                        position: 'absolute',
+                        top: 4,
+                        right: 4,
+                        background: 'rgba(0,0,0,0.7)',
+                        color: '#fff',
+                        borderRadius: 999,
+                        padding: '2px 6px',
+                        fontSize: 11,
+                      }}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {submitError && <small className="field-error">{submitError}</small>}
           </label>
           <label className="wide checkbox-row">
             <input type="checkbox" checked={form.aktif} onChange={set('aktif')} />
@@ -151,7 +206,7 @@ function UnitForm({ id }) {
         </div>
         <div className="form-actions">
           <button type="button" className="cancel" onClick={() => navigate('/admin/produk')}>Batal</button>
-          <button type="submit" className="save"><Icon name="check" /> Simpan Unit</button>
+          <button type="submit" className="save" disabled={saving}><Icon name="check" /> {saving ? 'Menyimpan...' : 'Simpan Unit'}</button>
         </div>
         <datalist id="merek-options">{suggestions.merek.map((value) => <option key={value} value={value} />)}</datalist>
         <datalist id="prosesor-options">{suggestions.prosesor.map((value) => <option key={value} value={value} />)}</datalist>
@@ -162,6 +217,5 @@ function UnitForm({ id }) {
 
 export default function AdminUnitFormPage() {
   const { id } = useParams()
-  // Remount when switching between "new" and "edit X" so the form state resets.
   return <UnitForm key={id ?? 'new'} id={id} />
 }

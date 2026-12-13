@@ -1,0 +1,25 @@
+meta {
+  name: Chat Invalid History
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "ada yang lebih murah?",
+    "riwayat": [{ "peran": "bot", "teks": "halo" }]
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.detail[0].loc).to.deep.equal(["body", "riwayat", 0, "peran"]);
+  });
+}
