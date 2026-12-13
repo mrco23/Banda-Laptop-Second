@@ -1,0 +1,5 @@
+model,setelan,features,C,f1_macro,f1_macro_asli
+tfidf_logreg,sebelum tuning,char_2_5,10.0,0.851340491702799,0.7122448979591837
+tfidf_logreg,sesudah tuning,word_1_2+char_2_5,10.0,0.9210736274578019,0.7964285714285715
+tfidf_svm,sebelum tuning,word_1_2+char_2_5,1.0,0.9222222222222223,0.8081232492997198
+tfidf_svm,sesudah tuning,word_1_2+char_2_5,10.0,0.9222222222222223,0.8081232492997198

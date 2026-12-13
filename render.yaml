@@ -1,0 +1,24 @@
+# Render Blueprint: API model AI (FastAPI, intent + RAG).
+# Panduan lengkap: ml/docs/deploy/render.md
+# Dashboard Render -> New -> Blueprint -> pilih repo ini dan branch `ml`.
+services:
+  - type: web
+    name: banda-ml-api
+    runtime: docker
+    plan: free
+    region: singapore        # tidak bisa diubah setelah layanan dibuat
+    branch: ml
+    rootDir: ml              # hanya perubahan di folder ml/ yang memicu deploy ulang
+    dockerfilePath: ./Dockerfile   # relatif terhadap rootDir -> ml/Dockerfile
+    dockerContext: .               # relatif terhadap rootDir -> ml/
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false          # diisi di dashboard saat Blueprint dibuat; tidak disimpan di Git
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: RAG_TOP_K
+        value: "3"
+      - key: RAG_MIN_SCORE
+        value: "0.62"
