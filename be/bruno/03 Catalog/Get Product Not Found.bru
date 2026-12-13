@@ -1,0 +1,21 @@
+meta {
+  name: Get Product Not Found
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/products/TIDAK-ADA-999
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.status).to.equal(404);
+  });
+
+  test("names the missing unit", function () {
+    expect(res.body.detail).to.equal("Unit 'TIDAK-ADA-999' tidak ditemukan.");
+  });
+}

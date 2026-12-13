@@ -1,0 +1,25 @@
+meta {
+  name: Upload Image Without Files
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/products/{{testUnitCode}}/images
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.status).to.equal(422);
+  });
+
+  test("says files is required", function () {
+    expect(res.body.detail[0].loc).to.deep.equal(["body", "files"]);
+  });
+}

@@ -1,0 +1,38 @@
+meta {
+  name: Create Product Invalid
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "merek": "",
+    "tipe": "Test",
+    "prosesor": "Test",
+    "ram_gb": -8,
+    "penyimpanan_gb": 256,
+    "harga_jual": 1000000,
+    "status_stok": "habis"
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.status).to.equal(422);
+  });
+
+  test("reports each invalid field", function () {
+    const fields = res.body.detail.map((d) => d.loc.join("."));
+    expect(fields).to.include.members(["body.merek", "body.ram_gb", "body.status_stok"]);
+  });
+}

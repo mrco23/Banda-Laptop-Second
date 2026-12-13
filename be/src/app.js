@@ -1,0 +1,27 @@
+import express from 'express'
+import cors from 'cors'
+import { config } from './config/env.js'
+import authRouter from './routes/auth.js'
+import productsRouter from './routes/products.js'
+import settingsRouter from './routes/settings.js'
+import chatRouter from './routes/chat.js'
+import { errorHandler, notFound } from './middleware/errorHandler.js'
+
+const app = express()
+
+app.use(cors({ origin: config.frontendUrl, credentials: true }))
+app.use(express.json())
+
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'Banda Laptop Second API' })
+})
+
+app.use('/api/auth', authRouter)
+app.use('/api/products', productsRouter)
+app.use('/api/settings', settingsRouter)
+app.use('/api/chat', chatRouter)
+
+app.use(notFound)
+app.use(errorHandler)
+
+export default app

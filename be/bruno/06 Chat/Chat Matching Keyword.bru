@@ -1,0 +1,37 @@
+meta {
+  name: Chat Matching Keyword
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "cari laptop lenovo thinkpad buat kerja"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("has the chat response shape", function () {
+    expect(res.body.reply).to.be.a("string").and.not.be.empty;
+    expect(res.body.recommended_units).to.be.an("array");
+    expect(res.body.wa_number).to.match(/^62\d{8,13}$/);
+  });
+
+  test("recommends at most 3 ready units", function () {
+    expect(res.body.recommended_units.length).to.be.at.most(3);
+    res.body.recommended_units.forEach((u) => {
+      expect(u.status_stok).to.equal("ready");
+      expect(u.aktif).to.equal(true);
+    });
+  });
+}
