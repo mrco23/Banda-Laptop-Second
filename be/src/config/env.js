@@ -31,5 +31,10 @@ export const config = {
   intentApiUrl: normalizeUrl(process.env.INTENT_API_URL || 'http://localhost:8001'),
   // Each ML call (predict / extract / answer) is aborted after this long; Gemini calls can be slow.
   intentApiTimeoutMs: Number(process.env.INTENT_API_TIMEOUT_MS) || 20000,
-  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
+  // CORS origins: comma-separated, e.g. "https://my-app.vercel.app,http://localhost:5173".
+  frontendUrls: (process.env.FRONTEND_URL || 'http://localhost:5173')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean)
+    .map(normalizeUrl),
 }

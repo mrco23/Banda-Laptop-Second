@@ -9,7 +9,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js'
 
 const app = express()
 
-app.use(cors({ origin: config.frontendUrl, credentials: true }))
+app.use(cors({ origin: config.frontendUrls, credentials: true }))
 app.use(express.json())
 
 app.get('/', (req, res) => {
