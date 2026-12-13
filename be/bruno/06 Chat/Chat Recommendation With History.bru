@@ -1,0 +1,39 @@
+meta {
+  name: Chat Recommendation With History
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "kalau buat ngoding yang RAM 16GB ada?",
+    "riwayat": [
+      { "peran": "pembeli", "teks": "budget 7jt buat kuliah enaknya apa kak" },
+      { "peran": "asisten", "teks": "Untuk kuliah dengan budget 7 juta, ThinkPad seri L atau E cukup nyaman." }
+    ]
+  }
+}
+
+tests {
+  // Goes through /extract + /answer (Gemini) when the ML service is up, so it can take a few seconds.
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("returns a reply and at most 3 ready units", function () {
+    expect(res.body.reply).to.be.a("string").and.not.be.empty;
+    expect(res.body.recommended_units).to.be.an("array");
+    expect(res.body.recommended_units.length).to.be.at.most(3);
+    res.body.recommended_units.forEach((u) => {
+      expect(u.status_stok).to.equal("ready");
+      expect(u.aktif).to.equal(true);
+    });
+    expect(res.body.perlu_penjual).to.be.a("boolean");
+  });
+}
