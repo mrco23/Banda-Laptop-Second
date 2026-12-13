@@ -1,0 +1,17 @@
+meta {
+  name: Get Deleted Product
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/v1/products/{{testUnitCode}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404 after delete", function () {
+    expect(res.status).to.equal(404);
+  });
+}

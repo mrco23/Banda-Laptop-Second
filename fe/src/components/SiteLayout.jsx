@@ -19,6 +19,7 @@ function activeSection({ pathname, hash }) {
 
 function Navbar() {
   const location = useLocation()
+  const { admin } = useUnits()
   const [menuOpen, setMenuOpen] = useState(false)
   const current = activeSection(location)
 
@@ -35,7 +36,9 @@ function Navbar() {
         <nav>{links}</nav>
         <div className="nav-actions">
           <Link className="search-button" to="/#katalog" aria-label="Cari laptop"><Icon name="search" /></Link>
-          <Link className="admin-button" to="/login"><Icon name="sliders" size={18} /> Admin</Link>
+          <Link className="admin-button" to={admin ? '/admin' : '/login'}>
+            <Icon name="sliders" size={18} /> {admin ? 'Dashboard' : 'Login Admin'}
+          </Link>
           <button className="mobile-menu" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen}>
             <Icon name={menuOpen ? 'x' : 'menu'} />
           </button>

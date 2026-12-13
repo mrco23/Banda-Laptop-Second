@@ -1,0 +1,21 @@
+meta {
+  name: Get Product
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/products/{{existingUnitCode}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("returns the requested unit", function () {
+    expect(res.body.id_unit).to.equal(bru.getVar("existingUnitCode"));
+  });
+}
