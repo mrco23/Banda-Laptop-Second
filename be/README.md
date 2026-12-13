@@ -51,8 +51,8 @@ src/
   controllers/         # request handling: read input, call repositories, send response
   repositories/        # data access: all database queries per table (admins, products, product_images, store_settings)
   services/            # non-DB helpers: password/JWT (authService), Supabase Storage (storageService)
-  middleware/          # requireAdmin (JWT), validate (zod), error handler
-  lib/                 # supabase client, zod schemas, serializers, HttpError
+  middleware/          # requireAdmin (JWT), validate (Joi), error handler
+  lib/                 # supabase client, Joi schemas, serializers, HttpError
 scripts/seed.js        # seed the admin, settings, and products
 db/schema.sql          # database schema
 ```

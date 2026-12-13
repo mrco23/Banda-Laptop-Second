@@ -1,74 +1,77 @@
-import { z } from 'zod'
+import Joi from 'joi'
 
-// Accept numeric strings like "16" as numbers (Pydantic's lax mode did too).
-const numeric = (schema) =>
-  z.preprocess(
-    (v) => (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : v),
-    schema,
-  )
+// Joi converts numeric strings like "16" to numbers by default (convert: true),
+// matching the lax behaviour of the old FastAPI/Pydantic backend.
+const posInt = Joi.number().integer().positive()
+const posNumber = Joi.number().positive()
 
-const posInt = numeric(z.number().int().positive())
-const posNumber = numeric(z.number().positive())
+// Optional text that may also be sent as null or "" (e.g. empty form fields).
+const optionalText = (max) => {
+  const schema = max ? Joi.string().max(max) : Joi.string()
+  return schema.allow('', null)
+}
 
 // ---------- Auth ----------
-export const adminLoginSchema = z.object({
-  email: z.email(),
-  password: z.string().min(6),
+export const adminLoginSchema = Joi.object({
+  email: Joi.string().email({ tlds: { allow: false } }).required(),
+  password: Joi.string().min(6).required(),
 })
 
 // ---------- Products ----------
-export const unitCreateSchema = z.object({
-  id_unit: z.string().max(20).nullish(),
-  merek: z.string().min(1).max(100),
-  tipe: z.string().min(1).max(255),
-  prosesor: z.string().min(1).max(150),
-  ram_gb: posInt,
-  penyimpanan_gb: posInt,
-  ukuran_layar_inci: posNumber.nullish(),
-  harga_jual: posInt,
-  status_stok: z.enum(['ready', 'sold']).default('ready'),
-  aktif: z.boolean().default(true),
-  kondisi: z.string().max(50).nullish(),
-  kondisi_ringkas: z.string().nullish(),
+export const unitCreateSchema = Joi.object({
+  id_unit: optionalText(20),
+  merek: Joi.string().max(100).required(),
+  tipe: Joi.string().max(255).required(),
+  prosesor: Joi.string().max(150).required(),
+  ram_gb: posInt.required(),
+  penyimpanan_gb: posInt.required(),
+  ukuran_layar_inci: posNumber.allow(null),
+  harga_jual: posInt.required(),
+  status_stok: Joi.string().valid('ready', 'sold').default('ready'),
+  aktif: Joi.boolean().default(true),
+  kondisi: optionalText(50),
+  kondisi_ringkas: optionalText(),
 })
 
 // Every field optional; only fields actually sent are updated.
-export const unitUpdateSchema = z.object({
-  merek: z.string().min(1).max(100).nullish(),
-  tipe: z.string().min(1).max(255).nullish(),
-  prosesor: z.string().min(1).max(150).nullish(),
-  ram_gb: posInt.nullish(),
-  penyimpanan_gb: posInt.nullish(),
-  ukuran_layar_inci: posNumber.nullish(),
-  harga_jual: posInt.nullish(),
-  status_stok: z.enum(['ready', 'sold']).nullish(),
-  aktif: z.boolean().nullish(),
-  kondisi: z.string().max(50).nullish(),
-  kondisi_ringkas: z.string().nullish(),
+export const unitUpdateSchema = Joi.object({
+  merek: Joi.string().max(100).allow(null),
+  tipe: Joi.string().max(255).allow(null),
+  prosesor: Joi.string().max(150).allow(null),
+  ram_gb: posInt.allow(null),
+  penyimpanan_gb: posInt.allow(null),
+  ukuran_layar_inci: posNumber.allow(null),
+  harga_jual: posInt.allow(null),
+  status_stok: Joi.string().valid('ready', 'sold').allow(null),
+  aktif: Joi.boolean().allow(null),
+  kondisi: optionalText(50),
+  kondisi_ringkas: optionalText(),
 })
 
-export const reorderImagesSchema = z.object({
-  image_ids: z.array(numeric(z.number().int())).min(1),
+export const reorderImagesSchema = Joi.object({
+  image_ids: Joi.array().items(Joi.number().integer().required()).min(1).required(),
 })
 
-const boolQuery = z
-  .enum(['true', 'false', '1', '0', 'yes', 'no', 'on', 'off'])
-  .transform((v) => ['true', '1', 'yes', 'on'].includes(v))
-
-export const listProductsQuerySchema = z.object({
-  search: z.string().optional(),
-  merek: z.string().optional(),
-  status_stok: z.string().optional(),
-  max_harga: posInt.optional(),
-  include_inactive: boolQuery.default(false),
+export const listProductsQuerySchema = Joi.object({
+  search: Joi.string().allow(''),
+  merek: Joi.string().allow(''),
+  status_stok: Joi.string().allow(''),
+  max_harga: posInt,
+  include_inactive: Joi.boolean()
+    .truthy('1', 'yes', 'on')
+    .falsy('0', 'no', 'off')
+    .default(false),
 })
 
 // ---------- Store settings ----------
-export const storeSettingUpdateSchema = z.object({
-  wa_number: z.string().regex(/^62\d{8,13}$/),
+export const storeSettingUpdateSchema = Joi.object({
+  wa_number: Joi.string()
+    .pattern(/^62\d{8,13}$/)
+    .required()
+    .messages({ 'string.pattern.base': 'wa_number harus diawali 62 dan berisi 10-15 digit' }),
 })
 
 // ---------- Chat ----------
-export const chatRequestSchema = z.object({
-  message: z.string().min(1).max(1000),
+export const chatRequestSchema = Joi.object({
+  message: Joi.string().max(1000).required(),
 })
