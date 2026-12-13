@@ -1,0 +1,28 @@
+meta {
+  name: Create Product Without Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/products
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "merek": "Test",
+    "tipe": "Test",
+    "prosesor": "Test",
+    "ram_gb": 8,
+    "penyimpanan_gb": 256,
+    "harga_jual": 1000000
+  }
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}

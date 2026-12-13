@@ -1,0 +1,26 @@
+meta {
+  name: Me
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("returns the logged-in admin", function () {
+    expect(res.body.email).to.equal(bru.getEnvVar("adminEmail"));
+    expect(res.body.id).to.be.a("number");
+  });
+}
