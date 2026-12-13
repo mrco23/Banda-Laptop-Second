@@ -1,0 +1,33 @@
+meta {
+  name: Tanya harga
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  { "pertanyaan": "brp harga thinkpad t14 bg?" }
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("intent = tanya_harga", function () {
+    expect(res.getBody().intent).to.equal("tanya_harga");
+  });
+
+  test("format response lengkap", function () {
+    const b = res.getBody();
+    expect(b).to.have.all.keys("intent", "confidence", "ragu", "ambang", "top", "model_version");
+    expect(b.confidence).to.be.within(0, 1);
+    expect(b.ragu).to.equal(b.confidence < b.ambang);
+    expect(b.top).to.have.lengthOf(3);
+  });
+}
