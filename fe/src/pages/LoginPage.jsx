@@ -8,7 +8,6 @@ import { Navigate } from 'react-router'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Success card shows its progress bar, then the page fades out before opening the dashboard.
 const SUCCESS_DELAY_MS = 900
 const LEAVE_DELAY_MS = 250
 

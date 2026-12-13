@@ -63,8 +63,8 @@ function Footer({ waNumber }) {
         </div>
         <div>
           <h4>Hubungi Kami</h4>
-          <p>Manado, Sulawesi Utara</p>
-          <p>Senin–Sabtu, 09.00–18.00</p>
+          <p>Banda Aceh, Aceh</p>
+          <p>Setiap hari, 10.00-23.00 WIB</p>
           <a className="footer-wa" href={waLink(waNumber)} target="_blank" rel="noreferrer">
             <Icon name="whatsapp" size={18} /> Chat via WhatsApp
           </a>

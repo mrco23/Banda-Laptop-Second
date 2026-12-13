@@ -20,7 +20,6 @@ export const router = createBrowserRouter([
   },
   { path: '/login', element: <LoginPage /> },
   {
-    // TODO: guard with real authentication once the backend exists.
     path: '/admin',
     element: <AdminLayout />,
     children: [
