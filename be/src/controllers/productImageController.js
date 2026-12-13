@@ -4,7 +4,7 @@ import { ProductImageRepository } from '../repositories/productImageRepository.j
 import { assertValidImage, deleteProductImages, uploadProductImage } from '../services/storageService.js'
 import { getProductOr404 } from './productController.js'
 
-// POST /api/products/:unitCode/images (multipart, field "files")
+// POST /api/v1/products/:unitCode/images (multipart, field "files")
 export async function uploadImages(req, res) {
   const files = req.files || []
   if (files.length === 0) {
@@ -41,7 +41,7 @@ export async function uploadImages(req, res) {
   }
 }
 
-// PUT /api/products/:unitCode/images/reorder  { image_ids: [...] }
+// PUT /api/v1/products/:unitCode/images/reorder  { image_ids: [...] }
 export async function reorderImages(req, res) {
   const product = await getProductOr404(req.params.unitCode)
   const { image_ids: imageIds } = req.validated.body
@@ -56,7 +56,7 @@ export async function reorderImages(req, res) {
   res.json(serializeUnit(await getProductOr404(product.unit_code)))
 }
 
-// DELETE /api/products/:unitCode/images/:imageId
+// DELETE /api/v1/products/:unitCode/images/:imageId
 export async function deleteImage(req, res) {
   const product = await getProductOr404(req.params.unitCode)
   const imageId = Number(req.params.imageId)
