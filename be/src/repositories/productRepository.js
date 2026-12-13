@@ -113,4 +113,23 @@ export const ProductRepository = {
         .eq('stock_status', 'ready')
         .order('id', { ascending: true }),
     ),
+
+  // Available + ready units matching chatbot criteria, cheapest first.
+  // brands: case-insensitive exact brand names; keyword: substring of brand or name (e.g. "thinkpad t14").
+  // ram / storage / screen_size are varchar columns, so numeric minimums are filtered by the caller.
+  findReadyByCriteria: async ({ budgetMin, budgetMax, brands = [], keyword } = {}) => {
+    let query = supabase.from(TABLE).select(COLUMNS).eq('is_available', true).eq('stock_status', 'ready')
+
+    if (budgetMin != null) query = query.gte('price', budgetMin)
+    if (budgetMax != null) query = query.lte('price', budgetMax)
+    if (brands.length) {
+      query = query.or(brands.map((brand) => `brand.ilike.${quoteFilterValue(brand)}`).join(','))
+    }
+    if (keyword) {
+      const term = quoteFilterValue(`%${keyword}%`)
+      query = query.or(['brand', 'name'].map((col) => `${col}.ilike.${term}`).join(','))
+    }
+
+    return unwrap(await query.order('price', { ascending: true }).order('id', { ascending: true }))
+  },
 }

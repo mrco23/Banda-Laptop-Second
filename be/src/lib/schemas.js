@@ -72,6 +72,13 @@ export const storeSettingUpdateSchema = Joi.object({
 })
 
 // ---------- Chat ----------
+export const chatTurnSchema = Joi.object({
+  peran: Joi.string().valid('pembeli', 'asisten').required(),
+  teks: Joi.string().trim().max(2000).required(),
+})
+
 export const chatRequestSchema = Joi.object({
-  message: Joi.string().max(1000).required(),
+  message: Joi.string().trim().max(1000).required(),
+  // Previous turns, oldest first; only the last few are forwarded to the ML service.
+  riwayat: Joi.array().items(chatTurnSchema).max(20).default([]),
 })
