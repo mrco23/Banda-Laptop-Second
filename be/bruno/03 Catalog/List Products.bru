@@ -1,0 +1,39 @@
+meta {
+  name: List Products
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/products
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.length > 0) {
+    bru.setVar("existingUnitCode", res.body[0].id_unit);
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("returns a non-empty list", function () {
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+
+  test("only active units by default", function () {
+    res.body.forEach((u) => expect(u.aktif).to.equal(true));
+  });
+
+  test("units have the expected shape", function () {
+    expect(res.body[0]).to.include.all.keys(
+      "id_unit", "merek", "tipe", "prosesor", "ram_gb", "penyimpanan_gb",
+      "ukuran_layar_inci", "harga_jual", "status_stok", "aktif",
+      "kondisi", "kondisi_ringkas", "foto", "images"
+    );
+  });
+}

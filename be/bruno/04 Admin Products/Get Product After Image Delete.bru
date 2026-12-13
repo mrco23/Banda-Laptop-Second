@@ -1,0 +1,23 @@
+meta {
+  name: Get Product After Image Delete
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/products/{{testUnitCode}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("remaining photo was promoted to primary", function () {
+    expect(res.body.images).to.have.lengthOf(1);
+    expect(res.body.images[0].id).to.equal(bru.getVar("imageId1"));
+    expect(res.body.images[0].is_primary).to.equal(true);
+  });
+}

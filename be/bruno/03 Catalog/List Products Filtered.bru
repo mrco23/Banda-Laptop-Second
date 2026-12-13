@@ -1,0 +1,30 @@
+meta {
+  name: List Products Filtered
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/products?status_stok=ready&max_harga=8000000
+  body: none
+  auth: none
+}
+
+params:query {
+  status_stok: ready
+  max_harga: 8000000
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("every unit matches the filters", function () {
+    expect(res.body).to.be.an("array");
+    res.body.forEach((u) => {
+      expect(u.status_stok).to.equal("ready");
+      expect(u.harga_jual).to.be.at.most(8000000);
+    });
+  });
+}
