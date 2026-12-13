@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 import { rupiah, waLink } from '../lib/format.js'
-import { api } from '../lib/api.js'
+import { sendChat } from '../lib/chatApi.js'
 
 const QUICK_QUESTIONS = [
   'Cari laptop untuk kuliah',
@@ -21,12 +21,58 @@ function formatTime() {
   })
 }
 
+const TYPE_INTERVAL = 18 // ms per tick
+const TYPE_MAX_TICKS = 90 // long replies finish in ~1.6s
+
+function prefersReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+// Reveals the reply a few characters at a time, then calls onDone.
+function TypewriterText({ text, onDone, onProgress }) {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    const step = Math.max(1, Math.ceil(text.length / TYPE_MAX_TICKS))
+    const id = setInterval(() => {
+      setCount((c) => Math.min(text.length, c + step))
+    }, TYPE_INTERVAL)
+    return () => clearInterval(id)
+  }, [text])
+
+  useEffect(() => {
+    onProgress?.()
+    if (count >= text.length) onDone()
+  }, [count, text.length, onDone, onProgress])
+
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.slice(0, count)}
+        <span className="typing-caret" />
+      </span>
+    </>
+  )
+}
+
 export default function ChatWidget({ open, setOpen, waNumber }) {
   const [message, setMessage] = useState('')
   const [messages, setMessages] = useState([])
   const [sending, setSending] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [dimensions, setDimensions] = useState(null)
+  const bodyRef = useRef(null)
+
+  // Keep the newest message in view: new bubbles, the typing dots and each typewriter tick.
+  const scrollToBottom = () => {
+    const body = bodyRef.current
+    if (body) body.scrollTop = body.scrollHeight
+  }
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [messages, sending])
 
   const submit = async (overrideText) => {
     const text = (typeof overrideText === 'string' ? overrideText : message).trim()
@@ -43,7 +89,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
     setSending(true)
 
     try {
-      const res = await api.sendChat(text, riwayat)
+      const res = await sendChat(text, riwayat)
       setMessages((prev) => [
         ...prev,
         {
@@ -51,6 +97,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           text: res.reply,
           units: res.recommended_units || [],
           needsSeller: Boolean(res.perlu_penjual),
+          typing: !prefersReducedMotion(),
           time: formatTime(),
         },
       ])
@@ -61,12 +108,17 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           sender: 'ai',
           text: 'Maaf, asisten sedang mengalami gangguan. Silakan hubungi penjual via WhatsApp untuk informasi stok terbaru.',
           error: true,
+          typing: !prefersReducedMotion(),
           time: formatTime(),
         },
       ])
     } finally {
       setSending(false)
     }
+  }
+
+  const finishTyping = (index) => {
+    setMessages((prev) => prev.map((m, i) => (i === index && m.typing ? { ...m, typing: false } : m)))
   }
 
   const toggleSize = () => {
@@ -140,7 +192,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           <button onClick={() => setOpen(false)} aria-label="Tutup chat"><Icon name="x" size={19} /></button>
         </div>
       </div>
-      <div className="chat-body">
+      <div className="chat-body" ref={bodyRef}>
         <div className="ai-message">
           Halo! Saya asisten virtual Banda Laptop Second. Saya siap membantu menemukan laptop yang sesuai kebutuhan Anda.
           <small>Online</small>
@@ -157,9 +209,9 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
             className={msg.sender === 'user' ? 'user-message' : 'ai-message'}
             style={{ whiteSpace: 'pre-line' }}
           >
-            {msg.text}
-            {msg.units?.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
+            {msg.typing ? <TypewriterText text={msg.text} onDone={() => finishTyping(index)} onProgress={scrollToBottom} /> : msg.text}
+            {!msg.typing && msg.units?.length > 0 && (
+              <div className="chat-reveal" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
                 {msg.units.map((u) => (
                   <Link
                     key={u.id_unit}
@@ -179,8 +231,9 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
                 ))}
               </div>
             )}
-            {msg.needsSeller && (
+            {!msg.typing && msg.needsSeller && (
               <a
+                className="chat-reveal"
                 href={waLink(waNumber)}
                 target="_blank"
                 rel="noreferrer"
@@ -189,13 +242,12 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
                 <Icon name="whatsapp" size={15} /> Tanya admin via WhatsApp
               </a>
             )}
-            <small>{msg.time}</small>
+            {!msg.typing && <small className="chat-reveal">{msg.time}</small>}
           </div>
         ))}
         {sending && (
-          <div className="ai-message">
-            Sedang mengetik...
-            <small>...</small>
+          <div className="ai-message typing-bubble" role="status" aria-label="Asisten sedang mengetik">
+            <span /><span /><span />
           </div>
         )}
       </div>

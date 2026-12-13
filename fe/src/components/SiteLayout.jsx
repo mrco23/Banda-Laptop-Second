@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, ViewTransition } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import ChatWidget from './ChatWidget.jsx'
 import Icon from './Icon.jsx'
@@ -63,8 +63,8 @@ function Footer({ waNumber }) {
         </div>
         <div>
           <h4>Hubungi Kami</h4>
-          <p>Manado, Sulawesi Utara</p>
-          <p>Senin–Sabtu, 09.00–18.00</p>
+          <p>Banda Aceh, Aceh</p>
+          <p>Setiap hari, 10.00-23.00 WIB</p>
           <a className="footer-wa" href={waLink(waNumber)} target="_blank" rel="noreferrer">
             <Icon name="whatsapp" size={18} /> Chat via WhatsApp
           </a>
@@ -86,7 +86,10 @@ export default function SiteLayout() {
   return (
     <div className="site-shell">
       <Navbar />
-      <Outlet context={{ openChat: () => setChatOpen(true) }} />
+      {/* Persistent boundary: page changes cross-fade; named elements (unit photo/title) morph between pages. */}
+      <ViewTransition>
+        <Outlet context={{ openChat: () => setChatOpen(true) }} />
+      </ViewTransition>
       <Footer waNumber={waNumber} />
       <ChatWidget open={chatOpen} setOpen={setChatOpen} waNumber={waNumber} />
     </div>

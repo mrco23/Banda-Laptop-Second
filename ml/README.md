@@ -9,7 +9,7 @@ REST API FastAPI yang menyajikannya, dan fitur generatif (RAG dengan Gemini) unt
 | [`docs/pipeline/rancangan_pipeline.md`](docs/pipeline/rancangan_pipeline.md) | Semua keputusan Tahap 0–9 beserta alasan dan angka lengkapnya |
 | [`docs/api/intent.md`](docs/api/intent.md) | Kontrak API `POST /api/v1/predict` untuk tim Full-stack |
 | [`docs/api/rag.md`](docs/api/rag.md) | Kontrak API `POST /api/v1/extract` dan `/answer` (Gemini) |
-| `http://localhost:8000/docs` | Swagger: dokumentasi API yang bisa dicoba langsung |
+| [Swagger online](https://banda-ml-api-production.up.railway.app/docs) | Dokumentasi API yang bisa dicoba langsung (lokal: `http://localhost:8000/docs`) |
 
 ---
 
@@ -287,7 +287,9 @@ komponen mana yang siap. Koleksi uji Bruno ada di [`be/bruno/`](be/bruno/).
 
 **Deploy:** image Docker ([`Dockerfile`](Dockerfile)) di **Railway** (gratis, tanpa kartu kredit), langkahnya di
 [`docs/deploy/railway.md`](docs/deploy/railway.md). Alternatif: Render ([`docs/deploy/render.md`](docs/deploy/render.md)).
-**URL online: belum di-deploy.**
+**URL online:** https://banda-ml-api-production.up.railway.app
+(Swagger: [`/docs`](https://banda-ml-api-production.up.railway.app/docs),
+status komponen: [`/health`](https://banda-ml-api-production.up.railway.app/health)).
 
 ## 11. Menjalankan
 
