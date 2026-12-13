@@ -1,5 +1,6 @@
 # Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .env
@@ -10,3 +11,10 @@ Thumbs.db
 
 # Node
 node_modules/
+
+# graphify (generated graph, cache, manifest)
+graphify-out/
+CLAUDE.md
+.claude
+
+.idea

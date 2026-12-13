@@ -1,0 +1,28 @@
+meta {
+  name: Update Settings Invalid
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "wa_number": "081234567890"
+  }
+}
+
+tests {
+  test("status 422 for a number not starting with 62", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.detail[0].loc).to.deep.equal(["body", "wa_number"]);
+  });
+}

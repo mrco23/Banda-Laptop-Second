@@ -1,0 +1,39 @@
+meta {
+  name: Update Product
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/v1/products/{{testUnitCode}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "harga_jual": 6900000,
+    "status_stok": "sold"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("changes the sent fields", function () {
+    expect(res.body.harga_jual).to.equal(6900000);
+    expect(res.body.status_stok).to.equal("sold");
+  });
+
+  test("leaves the other fields alone", function () {
+    expect(res.body.merek).to.equal("Bruno");
+    expect(res.body.ram_gb).to.equal(16);
+    expect(res.body.kondisi).to.equal("Mulus");
+  });
+}
