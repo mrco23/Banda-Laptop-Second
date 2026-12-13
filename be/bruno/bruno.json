@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "Intent API",
+  "name": "Banda Laptop Second API",
   "type": "collection",
   "ignore": ["node_modules", ".git"]
 }

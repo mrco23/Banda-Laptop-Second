@@ -1,0 +1,41 @@
+meta {
+  name: Chat Greeting
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "halo kak"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("has the chat response shape", function () {
+    expect(res.body.reply).to.be.a("string").and.not.be.empty;
+    expect(res.body.recommended_units).to.be.an("array");
+    expect(res.body.wa_number).to.match(/^62\d{8,13}$/);
+    expect(res.body.perlu_penjual).to.be.a("boolean");
+    expect(res.body.fallback).to.be.a("boolean");
+  });
+
+  // Only meaningful while the ML service (INTENT_API_URL) is reachable.
+  test("classifies the greeting when the ML service is up", function () {
+    if (res.body.fallback) {
+      expect(res.body.intent).to.equal(null);
+      return;
+    }
+    expect(res.body.intent).to.equal("sapaan");
+    expect(res.body.recommended_units).to.deep.equal([]);
+  });
+}
