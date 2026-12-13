@@ -26,7 +26,8 @@ function Digit({ digit, delay }) {
 
 // Odometer-style number. It holds at 0 until it scrolls into view,
 // then rolls to `value`; later changes roll straight from the current value.
-export default function RollingNumber({ value, className = '' }) {
+// `startDelay` (ms) holds the roll back, e.g. until a pop-in entrance has finished.
+export default function RollingNumber({ value, className = '', startDelay = 0 }) {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
 
@@ -52,7 +53,7 @@ export default function RollingNumber({ value, className = '' }) {
         {digits.map((digit, i) => {
           const fromRight = digits.length - 1 - i
           // Key by place value (ones, tens, …) so each column keeps rolling across changes.
-          return <Digit key={fromRight} digit={inView ? digit : 0} delay={i * 70} />
+          return <Digit key={fromRight} digit={inView ? digit : 0} delay={startDelay + i * 70} />
         })}
       </span>
     </span>

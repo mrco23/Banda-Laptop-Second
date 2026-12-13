@@ -27,9 +27,14 @@ export default function UnitDetailPage() {
   const { openChat } = useOutletContext()
   const unit = publicUnits.find((item) => item.id_unit === id)
   // Remember which unit the selected photo belongs to, so it resets when the unit changes.
-  const [photo, setPhoto] = useState({ id, index: 0 })
-  const photoIndex = photo.id === id ? photo.index : 0
-  const setPhotoIndex = (index) => setPhoto({ id, index })
+  // `prev` is the photo sliding out and `dir` the slide direction (1 = next, -1 = previous).
+  const [photo, setPhoto] = useState({ id, index: 0, prev: null, dir: 1 })
+  const { index: photoIndex, prev: prevPhoto, dir: photoDir } = photo.id === id ? photo : { index: 0, prev: null, dir: 1 }
+  const setPhotoIndex = (index) => {
+    if (index === photoIndex) return
+    setPhoto({ id, index, prev: photoIndex, dir: index > photoIndex ? 1 : -1 })
+  }
+  const clearPrevPhoto = () => setPhoto((current) => ({ ...current, prev: null }))
 
   useReveal([id])
 
@@ -72,14 +77,28 @@ export default function UnitDetailPage() {
 
       <article className={`detail-modal unit-detail ${ready ? '' : 'is-sold'}`}>
         <div className="detail-visual">
-          <div className="detail-image">
-            <UnitImage unit={unit} index={photoIndex} />
+          <div className="detail-image" style={{ '--dir': photoDir }}>
+            {/* Directional slide: the old photo leaves toward one side while the new one enters from the other. */}
+            {prevPhoto !== null && (
+              <div key={`out-${prevPhoto}-${photoIndex}`} className="photo-slide is-leaving" onAnimationEnd={clearPrevPhoto}>
+                <UnitImage unit={unit} index={prevPhoto} />
+              </div>
+            )}
+            <div key={`in-${photoIndex}`} className={`photo-slide ${prevPhoto !== null ? 'is-entering' : ''}`}>
+              <UnitImage unit={unit} index={photoIndex} />
+            </div>
             {!ready && <span className="sold-stamp">Terjual</span>}
           </div>
           {unit.foto.length > 1 && (
             <div className="flex gap-2">
               {unit.foto.map((src, index) => (
-                <button key={src} className={`thumbnail ${index === photoIndex ? '' : 'border-transparent!'}`} onClick={() => setPhotoIndex(index)} aria-label={`Foto ${index + 1}`}>
+                <button
+                  key={src}
+                  className={`thumbnail ${index === photoIndex ? '' : 'border-transparent!'}`}
+                  onClick={() => setPhotoIndex(index)}
+                  aria-label={`Foto ${index + 1}`}
+                  aria-pressed={index === photoIndex}
+                >
                   <img src={src} alt="" />
                 </button>
               ))}
