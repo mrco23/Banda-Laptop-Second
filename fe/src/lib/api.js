@@ -50,27 +50,27 @@ async function request(path, options = {}) {
 export const api = {
   // Auth
   login: (email, password) =>
-    request('/api/auth/login', {
+    request('/api/v1/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
-  getMe: () => request('/api/auth/me'),
+  getMe: () => request('/api/v1/auth/me'),
 
   // Products
   getProducts: (includeInactive = true) =>
-    request(`/api/products?include_inactive=${includeInactive}`),
+    request(`/api/v1/products?include_inactive=${includeInactive}`),
   createProduct: (unit) =>
-    request('/api/products', {
+    request('/api/v1/products', {
       method: 'POST',
       body: JSON.stringify(unit),
     }),
   updateProduct: (unitCode, payload) =>
-    request(`/api/products/${unitCode}`, {
+    request(`/api/v1/products/${unitCode}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     }),
   deleteProduct: (unitCode) =>
-    request(`/api/products/${unitCode}`, {
+    request(`/api/v1/products/${unitCode}`, {
       method: 'DELETE',
     }),
 
@@ -78,20 +78,20 @@ export const api = {
   uploadImages: (unitCode, files) => {
     const formData = new FormData()
     files.forEach((file) => formData.append('files', file))
-    return request(`/api/products/${unitCode}/images`, {
+    return request(`/api/v1/products/${unitCode}/images`, {
       method: 'POST',
       body: formData,
     })
   },
   deleteImage: (unitCode, imageId) =>
-    request(`/api/products/${unitCode}/images/${imageId}`, {
+    request(`/api/v1/products/${unitCode}/images/${imageId}`, {
       method: 'DELETE',
     }),
 
   // Store Settings
-  getSettings: () => request('/api/settings'),
+  getSettings: () => request('/api/v1/settings'),
   updateSettings: (waNumber) =>
-    request('/api/settings', {
+    request('/api/v1/settings', {
       method: 'PUT',
       body: JSON.stringify({ wa_number: waNumber }),
     }),
@@ -99,7 +99,7 @@ export const api = {
   // Chat
   // riwayat: previous turns, oldest first: [{ peran: 'pembeli' | 'asisten', teks }]
   sendChat: (message, riwayat = []) =>
-    request('/api/chat', {
+    request('/api/v1/chat', {
       method: 'POST',
       body: JSON.stringify({ message, riwayat }),
     }),

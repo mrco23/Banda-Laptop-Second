@@ -22,25 +22,25 @@ Storage bucket named `product-images`, then run `npm run seed`.
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/` | – | Health check |
-| POST | `/api/auth/login` | – | Admin login, returns a JWT |
-| GET | `/api/auth/me` | Bearer | Current admin profile |
-| GET | `/api/products` | – | Catalog (`search`, `merek`, `status_stok`, `max_harga`, `include_inactive`) |
-| GET | `/api/products/:unitCode` | – | Unit detail |
-| POST | `/api/products` | Bearer | Create a unit |
-| PUT | `/api/products/:unitCode` | Bearer | Partially update a unit |
-| DELETE | `/api/products/:unitCode` | Bearer | Delete a unit and its photos |
-| POST | `/api/products/:unitCode/images` | Bearer | Upload photos (multipart `files`, JPG/PNG/WEBP, max 5 MB each) |
-| PUT | `/api/products/:unitCode/images/reorder` | Bearer | Reorder photos (`{ image_ids: [...] }`, the first becomes primary) |
-| DELETE | `/api/products/:unitCode/images/:imageId` | Bearer | Delete one photo |
-| GET | `/api/settings` | – | Store WhatsApp number |
-| PUT | `/api/settings` | Bearer | Update the WhatsApp number (`62xxxxxxxxxx`) |
-| POST | `/api/chat` | – | Chatbot: `{ message, riwayat? }` → `{ reply, recommended_units, wa_number, intent, perlu_penjual, fallback }` |
+| POST | `/api/v1/auth/login` | – | Admin login, returns a JWT |
+| GET | `/api/v1/auth/me` | Bearer | Current admin profile |
+| GET | `/api/v1/products` | – | Catalog (`search`, `merek`, `status_stok`, `max_harga`, `include_inactive`) |
+| GET | `/api/v1/products/:unitCode` | – | Unit detail |
+| POST | `/api/v1/products` | Bearer | Create a unit |
+| PUT | `/api/v1/products/:unitCode` | Bearer | Partially update a unit |
+| DELETE | `/api/v1/products/:unitCode` | Bearer | Delete a unit and its photos |
+| POST | `/api/v1/products/:unitCode/images` | Bearer | Upload photos (multipart `files`, JPG/PNG/WEBP, max 5 MB each) |
+| PUT | `/api/v1/products/:unitCode/images/reorder` | Bearer | Reorder photos (`{ image_ids: [...] }`, the first becomes primary) |
+| DELETE | `/api/v1/products/:unitCode/images/:imageId` | Bearer | Delete one photo |
+| GET | `/api/v1/settings` | – | Store WhatsApp number |
+| PUT | `/api/v1/settings` | Bearer | Update the WhatsApp number (`62xxxxxxxxxx`) |
+| POST | `/api/v1/chat` | – | Chatbot: `{ message, riwayat? }` → `{ reply, recommended_units, wa_number, intent, perlu_penjual, fallback }` |
 
 Errors use `{ "detail": "..." }`. Validation errors are `422` with `{ "detail": [ ... ] }`.
 
 ### Chatbot
 
-`/api/chat` calls the FastAPI service in `ml/be` at `INTENT_API_URL` (`INTENT_API_TIMEOUT_MS` per call, default 20000):
+`/api/v1/chat` calls the FastAPI service in `ml/be` at `INTENT_API_URL` (`INTENT_API_TIMEOUT_MS` per call, default 20000):
 
 1. `POST /api/v1/predict` classifies the intent. If `ragu` is true, the bot asks a clarifying question.
 2. `rekomendasi`, `tanya_spesifikasi`, `tanya_kondisi` go through RAG: `/api/v1/extract` turns the question into
