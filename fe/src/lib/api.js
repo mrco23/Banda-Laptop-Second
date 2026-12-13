@@ -97,9 +97,10 @@ export const api = {
     }),
 
   // Chat
-  sendChat: (message) =>
+  // riwayat: previous turns, oldest first: [{ peran: 'pembeli' | 'asisten', teks }]
+  sendChat: (message, riwayat = []) =>
     request('/api/chat', {
       method: 'POST',
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, riwayat }),
     }),
 }

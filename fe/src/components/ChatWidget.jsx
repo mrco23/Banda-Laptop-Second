@@ -12,6 +12,8 @@ const QUICK_QUESTIONS = [
   'Tanya spesifikasi produk',
 ]
 
+const MAX_HISTORY = 6 // previous turns sent with each question
+
 function formatTime() {
   return new Date().toLocaleTimeString('id-ID', {
     hour: '2-digit',
@@ -30,18 +32,25 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
     const text = (typeof overrideText === 'string' ? overrideText : message).trim()
     if (!text || sending) return
 
+    // Last few turns give the assistant context for follow-ups ("yang lebih murah ada?").
+    const riwayat = messages
+      .filter((m) => m.text && !m.error)
+      .slice(-MAX_HISTORY)
+      .map((m) => ({ peran: m.sender === 'user' ? 'pembeli' : 'asisten', teks: m.text.slice(0, 2000) }))
+
     setMessages((prev) => [...prev, { sender: 'user', text, time: formatTime() }])
     setMessage('')
     setSending(true)
 
     try {
-      const res = await api.sendChat(text)
+      const res = await api.sendChat(text, riwayat)
       setMessages((prev) => [
         ...prev,
         {
           sender: 'ai',
           text: res.reply,
           units: res.recommended_units || [],
+          needsSeller: Boolean(res.perlu_penjual),
           time: formatTime(),
         },
       ])
@@ -51,6 +60,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
         {
           sender: 'ai',
           text: 'Maaf, asisten sedang mengalami gangguan. Silakan hubungi penjual via WhatsApp untuk informasi stok terbaru.',
+          error: true,
           time: formatTime(),
         },
       ])
@@ -142,7 +152,11 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           ))}
         </div>
         {messages.map((msg, index) => (
-          <div key={index} className={msg.sender === 'user' ? 'user-message' : 'ai-message'}>
+          <div
+            key={index}
+            className={msg.sender === 'user' ? 'user-message' : 'ai-message'}
+            style={{ whiteSpace: 'pre-line' }}
+          >
             {msg.text}
             {msg.units?.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
@@ -164,6 +178,16 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
                   </Link>
                 ))}
               </div>
+            )}
+            {msg.needsSeller && (
+              <a
+                href={waLink(waNumber)}
+                target="_blank"
+                rel="noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', marginTop: '0.5rem', fontWeight: 600 }}
+              >
+                <Icon name="whatsapp" size={15} /> Tanya admin via WhatsApp
+              </a>
             )}
             <small>{msg.time}</small>
           </div>
