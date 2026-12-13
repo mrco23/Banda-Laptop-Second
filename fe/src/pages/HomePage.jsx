@@ -66,7 +66,6 @@ export default function HomePage() {
       .sort(SORTS[sort])
   }, [publicUnits, brand, price, status, sort, query])
 
-  // Any filter change starts the list from the first page again.
   const resetting = (setter) => (value) => {
     setter(value)
     setLimit(PAGE_SIZE)
@@ -84,8 +83,8 @@ export default function HomePage() {
         <div className="hero-glow" />
         <div className="hero-content">
           <div className="hero-copy">
-            <div className="eyebrow"><Icon name="sparkles" size={16} /> Partner laptop second tepercaya</div>
-            <h1>Temukan Laptop Second <span>Berkualitas</span> untuk Kebutuhanmu</h1>
+            <div className="eyebrow"><Icon name="sparkles" size={16} /> Partner laptop second terpercaya</div>
+            <h1>Temukan Laptop Second <span>Berkualitas</span> untuk Kebutuhan Anda</h1>
             <p>Pilihan laptop bekas berkualitas dengan harga terjangkau. Temukan laptop yang sesuai dengan kebutuhan dan budget Anda.</p>
             <form className="hero-search" onSubmit={submitHeroSearch}>
               <Icon name="search" />
@@ -93,12 +92,12 @@ export default function HomePage() {
               <button type="submit">Jelajahi Katalog <Icon name="arrow" size={18} /></button>
             </form>
             <div className="hero-benefits">
-              <span><b><Icon name="shield" size={18} /></b><em><strong>Kualitas terpilih</strong>Unit sudah diperiksa</em></span>
+              <span><b><Icon name="shield" size={18} /></b><em><strong>Kualitas jelas</strong>Unit sudah diperiksa</em></span>
               <span>
                 <b><Icon name="wallet" size={18} /></b>
-                <em><strong>Harga bersahabat</strong>{cheapestReady ? `Mulai ${Math.floor(cheapestReady / 1_000_000)} jutaan` : 'Sesuai budget'}</em>
+                <em><strong>Harga terjangkau</strong>{cheapestReady ? `Mulai ${Math.floor(cheapestReady / 1_000_000)} jutaan` : 'Sesuai budget'}</em>
               </span>
-              <span><b><Icon name="bot" size={18} /></b><em><strong>Dibantu AI</strong>Rekomendasi personal</em></span>
+              <span><b><Icon name="bot" size={18} /></b><em><strong>Asisten AI</strong>Rekomendasi personal</em></span>
             </div>
           </div>
           <div className="hero-visual">
@@ -160,7 +159,9 @@ export default function HomePage() {
           <p className="about-kicker">KENAPA BANDA LAPTOP SECOND?</p>
           <h2>Laptop tepat, untuk langkah yang lebih hebat.</h2>
         </div>
-        <p>Kami membantu pelajar, profesional, dan pelaku usaha menemukan laptop second berkualitas tanpa harus bingung memilih. Setiap informasi disajikan dengan jelas dan didukung asisten belanja AI.</p>
+        <p>Kami membantu pelajar, profesional, dan pelaku usaha menemukan laptop second berkualitas tanpa harus bingung memilih. Setiap detail unit kami sajikan secara jelas dan transparan, dilengkapi dengan asisten belanja AI yang membantu Anda menemukan rekomendasi paling pas sesuai kebutuhan dan budget.
+
+Kami melayani COD untuk area Banda Aceh dan Aceh Besar agar transaksi bisa dilakukan secara langsung dan lebih meyakinkan, kami juga  mendukung pengiriman ke luar kota via delivery.</p>
         <div className="about-stats">
           <span><strong>{publicUnits.length}+</strong>Unit telah ditawarkan</span>
           <span><strong>{brands.length}</strong>Merek tepercaya</span>

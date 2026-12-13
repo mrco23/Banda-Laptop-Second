@@ -44,6 +44,13 @@ function UnitForm({ id }) {
   const [selectedFiles, setSelectedFiles] = useState([])
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [pendingDeleteImageIds, setPendingDeleteImageIds] = useState([])
+  const [existingImages, setExistingImages] = useState(() => existing?.images ?? [])
+
+  const removeExistingImage = (imageId) => {
+    setExistingImages((current) => current.filter((img) => img.id !== imageId))
+    setPendingDeleteImageIds((current) => (current.includes(imageId) ? current : [...current, imageId]))
+  }
 
   const suggestions = useMemo(
     () => ({
@@ -82,6 +89,9 @@ function UnitForm({ id }) {
     setSaving(true)
     setSubmitError('')
     try {
+      for (const imageId of pendingDeleteImageIds) {
+        await deleteUnitImage(form.id_unit, imageId)
+      }
       await saveUnit(
         {
           ...form,
@@ -168,9 +178,9 @@ function UnitForm({ id }) {
             {selectedFiles.length > 0 && (
               <small className="field-hint">{selectedFiles.length} foto baru siap diunggah.</small>
             )}
-            {existing?.images?.length > 0 && (
+            {existingImages.length > 0 && (
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                {existing.images.map((img) => (
+                {existingImages.map((img) => (
                   <div key={img.id} style={{ position: 'relative' }}>
                     <img
                       src={img.image_url}
@@ -179,7 +189,7 @@ function UnitForm({ id }) {
                     />
                     <button
                       type="button"
-                      onClick={() => deleteUnitImage(existing.id_unit, img.id)}
+                      onClick={() => removeExistingImage(img.id)}
                       style={{
                         position: 'absolute',
                         top: 4,
