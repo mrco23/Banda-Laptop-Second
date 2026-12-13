@@ -1,0 +1,206 @@
+{
+  "version": "v2",
+  "trained_at": "2026-12-08T16:18:33+00:00",
+  "model": "tfidf_logreg",
+  "labels": [
+    "di_luar_konteks",
+    "info_toko",
+    "klarifikasi",
+    "minta_kontak_penjual",
+    "rekomendasi",
+    "sapaan",
+    "tanya_harga",
+    "tanya_ketersediaan",
+    "tanya_kondisi",
+    "tanya_spesifikasi"
+  ],
+  "ambang_keyakinan": 0.4815937382915862,
+  "max_length": 500,
+  "params": {
+    "features": "word_1_2+char_2_5",
+    "C": 10.0
+  },
+  "class_weight": "balanced",
+  "trained_on": "seluruh data setelah Tahap 1–2 (sintetis + tulisan manusia); skor di bawah dari tahap evaluasi",
+  "dataset": {
+    "path": "dataset UMKM Final.xlsx",
+    "sheets": {
+      "data pertanyaan 40 intens": 4000
+    },
+    "sha256": "959228c026937a9305cf7b98973ee2a042769bd9e39492480e70288e4a4cdd47",
+    "rows_clean": 3761,
+    "dropped_duplicates": 239,
+    "per_intent_sumber": {
+      "di_luar_konteks": {
+        "customer_asli": 0,
+        "dummy": 0,
+        "sintetis": 100
+      },
+      "info_toko": {
+        "customer_asli": 2,
+        "dummy": 6,
+        "sintetis": 474
+      },
+      "klarifikasi": {
+        "customer_asli": 0,
+        "dummy": 0,
+        "sintetis": 85
+      },
+      "minta_kontak_penjual": {
+        "customer_asli": 0,
+        "dummy": 0,
+        "sintetis": 280
+      },
+      "rekomendasi": {
+        "customer_asli": 8,
+        "dummy": 12,
+        "sintetis": 547
+      },
+      "sapaan": {
+        "customer_asli": 1,
+        "dummy": 8,
+        "sintetis": 245
+      },
+      "tanya_harga": {
+        "customer_asli": 3,
+        "dummy": 13,
+        "sintetis": 452
+      },
+      "tanya_ketersediaan": {
+        "customer_asli": 7,
+        "dummy": 8,
+        "sintetis": 372
+      },
+      "tanya_kondisi": {
+        "customer_asli": 3,
+        "dummy": 0,
+        "sintetis": 570
+      },
+      "tanya_spesifikasi": {
+        "customer_asli": 2,
+        "dummy": 11,
+        "sintetis": 552
+      }
+    },
+    "warnings": [
+      "Sheet 'data uji tambahan' belum ada; intent tanpa data uji belum bisa diukur."
+    ]
+  },
+  "evaluation": {
+    "leakage_threshold": 0.8,
+    "leakage_removed": 164,
+    "n_train": 3513,
+    "n_test": 84,
+    "f1_macro": 0.9210736274578019,
+    "coverage": "7 dari 10 intent",
+    "accuracy": 0.9166666666666666,
+    "per_source": {
+      "customer_asli": {
+        "n": 26,
+        "f1_macro": 0.7964285714285715,
+        "akurasi": 0.7692307692307693,
+        "cakupan": "7 dari 10 intent"
+      },
+      "dummy": {
+        "n": 58,
+        "f1_macro": 0.9866666666666667,
+        "akurasi": 0.9827586206896551,
+        "cakupan": "6 dari 10 intent"
+      }
+    },
+    "false_reject": {
+      "n_relevan": 84,
+      "di_bawah_ambang": 2,
+      "rasio": 0.023809523809523808,
+      "salah_tertangkap": 1,
+      "total_salah": 7
+    },
+    "out_of_context": {
+      "n": 0,
+      "ditolak": 0,
+      "rasio": null
+    },
+    "baseline_f1_macro": 0.7918235625625104,
+    "candidates": {
+      "tfidf_logreg": {
+        "f1_macro": 0.9210736274578019,
+        "params": {
+          "features": "word_1_2+char_2_5",
+          "C": 10.0
+        }
+      },
+      "tfidf_svm": {
+        "f1_macro": 0.9222222222222223,
+        "params": {
+          "features": "word_1_2+char_2_5",
+          "C": 10.0
+        }
+      }
+    },
+    "selection_reasons": [
+      "Lolos semua target yang terukur: ['tfidf_logreg', 'tfidf_svm'].",
+      "Selisih F1 macro 0.001 < 0.03: dianggap setara, pakai tie-breaker.",
+      "(a) Keduanya memberi probabilitas (SVM dikalibrasi) -> belum ada pemenang.",
+      "(b) Penolakan di luar konteks belum terukur atau sama -> belum ada pemenang.",
+      "(c) tfidf_logreg lebih kecil/cepat (1.2 MB, 1.1 ms)."
+    ],
+    "targets": [
+      {
+        "kriteria": "F1 macro (tulisan manusia)",
+        "target": ">= 0.85",
+        "hasil": "0.921 (7 dari 10 intent)",
+        "status": "✅"
+      },
+      {
+        "kriteria": "F1 macro chat asli",
+        "target": ">= 0.75",
+        "hasil": "0.796 (7 dari 10 intent)",
+        "status": "✅"
+      },
+      {
+        "kriteria": "F1 setiap intent",
+        "target": ">= 0.7",
+        "hasil": "semua lolos",
+        "status": "✅"
+      },
+      {
+        "kriteria": "Selisih dari keyword_baseline",
+        "target": ">= +0.05",
+        "hasil": "+0.129",
+        "status": "✅"
+      },
+      {
+        "kriteria": "Pertanyaan di luar konteks ditolak",
+        "target": ">= 80%",
+        "hasil": "0/0",
+        "status": "belum terukur"
+      },
+      {
+        "kriteria": "Pertanyaan relevan keliru tertolak",
+        "target": "<= 10%",
+        "hasil": "2/84 (2.4%)",
+        "status": "✅"
+      },
+      {
+        "kriteria": "Ukuran file model",
+        "target": "< 50 MB",
+        "hasil": "1.2 MB",
+        "status": "✅"
+      },
+      {
+        "kriteria": "Waktu prediksi",
+        "target": "< 100 ms",
+        "hasil": "1.1 ms",
+        "status": "✅"
+      }
+    ]
+  },
+  "versions": {
+    "python": "3.14.6",
+    "sklearn": "1.9.1",
+    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  }
+}

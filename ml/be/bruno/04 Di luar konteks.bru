@@ -1,0 +1,33 @@
+meta {
+  name: Di luar konteks
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/predict
+  body: json
+  auth: none
+}
+
+body:json {
+  { "pertanyaan": "laper banget gua asli" }
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("intent = di_luar_konteks", function () {
+    expect(res.getBody().intent).to.equal("di_luar_konteks");
+  });
+  
+  test("format response lengkap", function () {
+    const b = res.getBody();
+    expect(b).to.have.all.keys("intent", "confidence", "ragu", "ambang", "top", "model_version");
+    expect(b.confidence).to.be.within(0, 1);
+    expect(b.ragu).to.equal(b.confidence < b.ambang);
+    expect(b.top).to.have.lengthOf(3);
+  });
+}
