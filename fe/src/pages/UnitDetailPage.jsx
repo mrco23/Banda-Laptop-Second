@@ -9,7 +9,6 @@ import { useReveal } from '../lib/useReveal.js'
 
 const SIMILAR_COUNT = 3
 
-// Ready units first, then same brand, then closest price.
 function similarUnits(unit, units) {
   return units
     .filter((other) => other.id_unit !== unit.id_unit)
