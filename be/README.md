@@ -34,9 +34,24 @@ Storage bucket named `product-images`, then run `npm run seed`.
 | DELETE | `/api/products/:unitCode/images/:imageId` | Bearer | Delete one photo |
 | GET | `/api/settings` | – | Store WhatsApp number |
 | PUT | `/api/settings` | Bearer | Update the WhatsApp number (`62xxxxxxxxxx`) |
-| POST | `/api/chat` | – | Chatbot (keyword fallback until the ML pipeline is connected) |
+| POST | `/api/chat` | – | Chatbot: `{ message, riwayat? }` → `{ reply, recommended_units, wa_number, intent, perlu_penjual, fallback }` |
 
 Errors use `{ "detail": "..." }`. Validation errors are `422` with `{ "detail": [ ... ] }`.
+
+### Chatbot
+
+`/api/chat` calls the FastAPI service in `ml/be` at `INTENT_API_URL` (`INTENT_API_TIMEOUT_MS` per call, default 20000):
+
+1. `POST /api/v1/predict` classifies the intent. If `ragu` is true, the bot asks a clarifying question.
+2. `rekomendasi`, `tanya_spesifikasi`, `tanya_kondisi` go through RAG: `/api/v1/extract` turns the question into
+   criteria (budget, brand, RAM, ...), Express queries ready units in Supabase (relaxing criteria when nothing
+   matches), then `/api/v1/answer` (Gemini) writes the reply and picks `unit_ids` for the product cards.
+3. `tanya_harga`, `tanya_ketersediaan` use keyword search on units, and RAG when nothing matches.
+4. Other intents (`sapaan`, `info_toko`, `minta_kontak_penjual`, `di_luar_konteks`, ...) get a fixed reply.
+
+`riwayat` (optional, `[{ peran: "pembeli" | "asisten", teks }]`, oldest first) gives context for follow-up questions;
+the last 6 turns are forwarded. If the ML service is unreachable, times out or returns an error (e.g. Gemini quota),
+the endpoint falls back to keyword search and returns `fallback: true`, `intent: null`.
 
 ## Structure
 
@@ -50,7 +65,8 @@ src/
   routes/              # URL + middleware wiring only (auth, products, settings, chat)
   controllers/         # request handling: read input, call repositories, send response
   repositories/        # data access: all database queries per table (admins, products, product_images, store_settings)
-  services/            # non-DB helpers: password/JWT (authService), Supabase Storage (storageService)
+  services/            # non-DB helpers: password/JWT (authService), Supabase Storage (storageService),
+                       #   ML API client (mlService), chatbot pipeline (chatService)
   middleware/          # requireAdmin (JWT), validate (Joi), error handler
   lib/                 # supabase client, Joi schemas, serializers, HttpError
 scripts/seed.js        # seed the admin, settings, and products
