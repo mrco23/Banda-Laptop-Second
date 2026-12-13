@@ -1,21 +1,7 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
-const TOKEN_KEY = 'banda-laptop-second:token'
+import { API_BASE, getAuthToken } from './http.js'
 
-export function getAuthToken() {
-  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY)
-}
-
-export function setAuthToken(token, rememberMe = true) {
-  localStorage.removeItem(TOKEN_KEY)
-  sessionStorage.removeItem(TOKEN_KEY)
-  if (!token) return
-
-  if (rememberMe) {
-    localStorage.setItem(TOKEN_KEY, token)
-  } else {
-    sessionStorage.setItem(TOKEN_KEY, token)
-  }
-}
+// Token helpers now live in http.js (shared with the axios client).
+export { getAuthToken, setAuthToken } from './http.js'
 
 async function request(path, options = {}) {
   const token = getAuthToken()
@@ -95,12 +81,5 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ wa_number: waNumber }),
     }),
-
-  // Chat
-  // riwayat: previous turns, oldest first: [{ peran: 'pembeli' | 'asisten', teks }]
-  sendChat: (message, riwayat = []) =>
-    request('/api/v1/chat', {
-      method: 'POST',
-      body: JSON.stringify({ message, riwayat }),
-    }),
+  // Chat: see chatApi.js (axios)
 }

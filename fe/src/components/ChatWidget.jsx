@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 import { rupiah, waLink } from '../lib/format.js'
-import { api } from '../lib/api.js'
+import { sendChat } from '../lib/chatApi.js'
 
 const QUICK_QUESTIONS = [
   'Cari laptop untuk kuliah',
@@ -43,7 +43,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
     setSending(true)
 
     try {
-      const res = await api.sendChat(text, riwayat)
+      const res = await sendChat(text, riwayat)
       setMessages((prev) => [
         ...prev,
         {
