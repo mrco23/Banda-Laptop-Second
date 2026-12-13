@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router'
 import FilterMenu from '../components/FilterMenu.jsx'
 import Icon from '../components/Icon.jsx'
-import ProductCard from '../components/ProductCard.jsx'
+import ProductCard, { ProductCardSkeleton } from '../components/ProductCard.jsx'
+import RollingNumber from '../components/RollingNumber.jsx'
 import { useUnits } from '../store/UnitsContext.jsx'
 import { isReady, unitName } from '../lib/format.js'
 import { useReveal } from '../lib/useReveal.js'
 
 const PAGE_SIZE = 9
+const SKELETON_COUNT = 6
 const ALL_BRANDS = 'Semua Merek'
 const PRICE_RANGES = {
   'Semua Harga': () => true,
@@ -32,7 +34,7 @@ function scrollToSection(id) {
 }
 
 export default function HomePage() {
-  const { publicUnits } = useUnits()
+  const { publicUnits, loading } = useUnits()
   const location = useLocation()
   const [brand, setBrand] = useState(ALL_BRANDS)
   const [price, setPrice] = useState('Semua Harga')
@@ -79,7 +81,8 @@ export default function HomePage() {
 
   return (
     <main>
-      <section className="hero" id="beranda" data-reveal>
+      {/* No data-reveal here: the hero runs its own staged entrance (see "Hero" in index.css). */}
+      <section className="hero" id="beranda">
         <div className="hero-glow" />
         <div className="hero-content">
           <div className="hero-copy">
@@ -121,7 +124,7 @@ export default function HomePage() {
             <h2>Katalog Laptop Kami</h2>
             <p>Setiap unit punya kondisi dan harga sendiri. Unit yang sudah terjual tetap ditampilkan sebagai referensi.</p>
           </div>
-          <div className="result-count"><strong>{filtered.length}</strong><span>unit ditemukan</span></div>
+          <div className="result-count"><strong>{loading ? '…' : <RollingNumber value={filtered.length} />}</strong><span>unit ditemukan</span></div>
         </div>
         <div className="filter-bar">
           <div className="catalog-search">
@@ -133,8 +136,16 @@ export default function HomePage() {
           <FilterMenu label="Status" value={status} options={Object.keys(STATUS_FILTERS)} onChange={resetting(setStatus)} />
           <FilterMenu label="Urutkan" value={sort} options={Object.keys(SORTS)} onChange={resetting(setSort)} />
         </div>
-        <div className="product-grid">
-          {filtered.slice(0, limit).map((unit) => <ProductCard key={unit.id_unit} unit={unit} />)}
+        <div className="product-grid" aria-busy={loading}>
+          {loading ? (
+            <>
+              <span className="sr-only" role="status">Memuat katalog laptop…</span>
+              {Array.from({ length: SKELETON_COUNT }, (_, i) => <ProductCardSkeleton key={i} />)}
+            </>
+          ) : (
+            // Each "load more" batch staggers from the start again.
+            filtered.slice(0, limit).map((unit, i) => <ProductCard key={unit.id_unit} unit={unit} index={i % PAGE_SIZE} />)
+          )}
         </div>
         {filtered.length > limit && (
           <div className="load-more">
@@ -143,7 +154,7 @@ export default function HomePage() {
             </button>
           </div>
         )}
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="empty-state">
             <Icon name="search" size={30} />
             <h3>Unit tidak ditemukan</h3>

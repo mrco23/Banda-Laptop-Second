@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, ViewTransition } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import ChatWidget from './ChatWidget.jsx'
 import Icon from './Icon.jsx'
@@ -86,7 +86,10 @@ export default function SiteLayout() {
   return (
     <div className="site-shell">
       <Navbar />
-      <Outlet context={{ openChat: () => setChatOpen(true) }} />
+      {/* Persistent boundary: page changes cross-fade; named elements (unit photo/title) morph between pages. */}
+      <ViewTransition>
+        <Outlet context={{ openChat: () => setChatOpen(true) }} />
+      </ViewTransition>
       <Footer waNumber={waNumber} />
       <ChatWidget open={chatOpen} setOpen={setChatOpen} waNumber={waNumber} />
     </div>
