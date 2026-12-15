@@ -1,0 +1,25 @@
+meta {
+  name: Me Invalid Token
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: token-palsu
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.status).to.equal(401);
+  });
+
+  test("says the token is invalid", function () {
+    expect(res.body.detail).to.equal("Token tidak valid atau sudah kedaluwarsa.");
+  });
+}

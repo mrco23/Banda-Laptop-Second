@@ -1,0 +1,85 @@
+id,pertanyaan,intent,sumber,prediksi,keyakinan,ragu
+C001,thinkpad t14 masih ready ga bg,tanya_ketersediaan,dummy,tanya_ketersediaan,0.9993135989982556,False
+C002,yg x13 yoga masih ada bang?,tanya_ketersediaan,dummy,tanya_ketersediaan,0.9720517910476311,False
+S0016,Ada ready laptop bekas asus tuf gaming bg?,tanya_ketersediaan,customer_asli,tanya_ketersediaan,0.9578654437704951,False
+S0017,kak ada jual laptop HP?,tanya_ketersediaan,customer_asli,tanya_ketersediaan,0.9649978973551674,False
+S0018,Assalamu'alaikum bg lagi cari laptop victus 15 harga 9 jt ada ga bg?,tanya_ketersediaan,customer_asli,tanya_harga,0.5970105052968411,False
+S0019,"bang,ada thinkpad ?",tanya_ketersediaan,customer_asli,tanya_ketersediaan,0.8819744571287478,False
+S0020,bang ada elitebook ga?,tanya_ketersediaan,dummy,tanya_ketersediaan,0.824612176126871,False
+S0021,Laptop dell ada ngk bg?,tanya_ketersediaan,dummy,tanya_ketersediaan,0.9838527658010336,False
+S0116,ini masih ready bg?,tanya_ketersediaan,customer_asli,tanya_ketersediaan,0.9966631292086318,False
+S0117,Masih ready laptop?,tanya_ketersediaan,customer_asli,tanya_ketersediaan,0.9996038583152389,False
+S0118,Masih ada bg?,tanya_ketersediaan,dummy,tanya_ketersediaan,0.9816596160892905,False
+S0119,Ready ga kak laptop nya,tanya_ketersediaan,dummy,tanya_ketersediaan,0.9885174973870814,False
+S0120,"assalamualaikum bang, laptop yg di fb masih tersedia?",tanya_ketersediaan,dummy,tanya_ketersediaan,0.989128968950479,False
+S0121,Masih ada stok bg?,tanya_ketersediaan,dummy,tanya_ketersediaan,0.9988334058414732,False
+S0216,untuk thinkpad ada di seri apa aja bg? sama boleh spil ram dan processor nya bg🙏🏻,tanya_ketersediaan,customer_asli,tanya_spesifikasi,0.8296760410836375,False
+S0316,thinkbook sama abg kena budget berapa,tanya_harga,customer_asli,tanya_harga,0.8435038221862958,False
+S0317,brp harga nya kak,tanya_harga,dummy,tanya_harga,0.9958315102579656,False
+S0318,x13 yoga berapa bg?,tanya_harga,dummy,tanya_harga,0.5184108531446757,False
+S0319,kalo elitebook 845 harganya brapa,tanya_harga,dummy,tanya_harga,0.9986278037978022,False
+S0320,Hrga laptop nya brp bg?,tanya_harga,dummy,tanya_harga,0.9738001863909194,False
+S0321,Harga dell latitude berapa bg?,tanya_harga,dummy,tanya_harga,0.9887364761430365,False
+S0416,yg paling murah brp bang,tanya_harga,dummy,tanya_harga,0.9884262673695284,False
+S0516,kisaran harga thinkpad berapa aja bg,tanya_harga,dummy,tanya_harga,0.9962552298408356,False
+S0616,Brpa hrga pas ni Bg m,tanya_harga,customer_asli,tanya_harga,0.9956913638989798,False
+S0617,"4,5 gitu bg?",tanya_harga,customer_asli,tanya_spesifikasi,0.5575068468773354,False
+S0618,Bisa kurang ga bg harganya?,tanya_harga,dummy,tanya_harga,0.9988947267194056,False
+S0619,harga pas berapa bang,tanya_harga,dummy,tanya_harga,0.9904808407919913,False
+S0620,nego dikit boleh ga bg?,tanya_harga,dummy,tanya_harga,0.9121508465774308,False
+S0621,harga nett berapa bang?,tanya_harga,dummy,tanya_harga,0.9911415199410919,False
+S0622,5jt bisa dapet ga bg yg ini?,tanya_harga,dummy,rekomendasi,0.6923681336860118,False
+S0623,"ini 5,5 jt nego ga bang?",tanya_harga,dummy,tanya_harga,0.9071314606386596,False
+S0816,Boleh liat spek bg,tanya_spesifikasi,customer_asli,tanya_spesifikasi,0.8979888860184535,False
+S0817,Tipe nya apa ya bg?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9446473401354483,False
+S0818,boleh minta spek yg elitebook 845 g8 kak,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9513725546219359,False
+S0819,"Seri apa ini bg, g berapa?",tanya_spesifikasi,dummy,tanya_spesifikasi,0.5654588175049237,False
+S0820,Spek yg l13 yoga apa aja kak,tanya_spesifikasi,dummy,tanya_spesifikasi,0.8661131961747348,False
+S0916,Itu ram brp bg,tanya_spesifikasi,customer_asli,klarifikasi,0.925914818617403,False
+S0917,ram 16 ya bg ini?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9963281360466947,False
+S1116,Pake hdd atau ssd bang?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9614158144979971,False
+S1117,Brp gb penyimpanan nya bg,tanya_spesifikasi,dummy,tanya_spesifikasi,0.958226532333745,False
+S1216,layar nya touchscreen ga bg?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9373034978750822,False
+S1217,Resolusi layarnya full hd kan bang?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9944917833502077,False
+S1316,bg ini ada vga/grafis tersendiri ga?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.9435474229766317,False
+S1317,ada fingerprint ga bg?,tanya_spesifikasi,dummy,tanya_spesifikasi,0.6614813928548552,False
+S1516,batrenya masih tahan berapa lama bang,tanya_kondisi,customer_asli,tanya_kondisi,0.9927089104137958,False
+S1616,bg mau tanya untuk laptopnya apa aja kelengkapannya bang??,tanya_kondisi,customer_asli,rekomendasi,0.8493460280629285,False
+S1617,Kelengkapan nya apa aja?,tanya_kondisi,customer_asli,tanya_kondisi,0.40775929496745467,True
+S2016,badget 6-8 ready unit apa bang?,rekomendasi,customer_asli,rekomendasi,0.6211818842282845,False
+S2017,"5,5 ada bang",rekomendasi,customer_asli,klarifikasi,0.42659218076293115,True
+S2018,Ada rekomendasi laptop 4 jutaan bg,rekomendasi,customer_asli,rekomendasi,0.9957289898629986,False
+S2019,"ada laptop second budget 1jt an ngk kak?,,",rekomendasi,customer_asli,rekomendasi,0.972664742244154,False
+S2020,Mau cari laptop dell budget 5 jt,rekomendasi,dummy,rekomendasi,0.9772660124659055,False
+S2021,7 jt ke bawah ada rekomendasi yg ryzen ga bg?,rekomendasi,dummy,rekomendasi,0.9866544019849941,False
+S2022,cari yg layar touchscreen budget 6 jt,rekomendasi,dummy,rekomendasi,0.7692034871632885,False
+S2023,5 jutaan yg ram 16 ada ga bg?,rekomendasi,dummy,rekomendasi,0.895002918097522,False
+S2024,Budget 8 jt mau yang paling bagus bang,rekomendasi,dummy,rekomendasi,0.998546767956609,False
+S2116,"ada laptop business class second di bawah Rp4 juta keluaran sekitar 2020 ke atas? Saya pakai untuk kuliah, riset, banyak PDF/tab, Office, Zoom/Meet, Canva, menulis & editing ringan, Prioritas saya baterai sehat/awet, ringan, bodi kokoh, nyaman untuk dibawa dan dipakai lama, Kalau ada touchscreen/360° lebih bagus, Boleh ThinkPad L13/X13 Yoga, Dell Latitude, HP EliteBook, atau yang setara, Kalau ada, mohon kirim tipe, spek, kondisi baterai, harga & garansi ya Kak 🙏",rekomendasi,customer_asli,rekomendasi,0.5923821114966186,False
+S2117,"Tolong rekomendasi laptop yg bagus untuk anak kuliah, Dana 5jt an Baru dan second, Trims",rekomendasi,customer_asli,rekomendasi,0.9998305371203491,False
+S2118,Rekomen laptop buat anak kuliah DKV bang,rekomendasi,dummy,rekomendasi,0.9967630745442426,False
+S2216,laptop hp yg bagus buat kerja apa ya bang,rekomendasi,dummy,rekomendasi,0.9975355932515987,False
+S2217,yang bagus buat akuntansi pake excel apa bg,rekomendasi,dummy,rekomendasi,0.9828142170555486,False
+S2218,"Ada saran laptop buat guru, yg simpel aja bang",rekomendasi,dummy,rekomendasi,0.9947554953462924,False
+S2316,Bg leptop yang bisa ngedesain spek berapa baru bisa,rekomendasi,customer_asli,rekomendasi,0.8766899722819852,False
+S2317,"Rekomendasi laptop buat editing video sma progremmer bg dengan spek lumanyan lah , bisa di pkek jangka Panjang",rekomendasi,customer_asli,rekomendasi,0.9925862682254377,False
+S2318,bang saran dong laptop buat online shop sama editing foto,rekomendasi,dummy,rekomendasi,0.9863805318133696,False
+S2416,"laptop buat ngoding python sama web, budget 5,5 jt",rekomendasi,dummy,rekomendasi,0.9990762160580063,False
+S2516,pengen laptop tahan banting buat dibawa ke lapangan bang,rekomendasi,dummy,rekomendasi,0.9852051635580475,False
+S2616,Posisi daerah mana?,info_toko,customer_asli,info_toko,0.9189087253003955,False
+S2617,lok toko dimana bang?,info_toko,customer_asli,info_toko,0.9939763237347261,False
+S2618,Alamat nya dimana bg?,info_toko,dummy,info_toko,0.9911582304079308,False
+S2619,ini orang banda aceh ya bg?,info_toko,dummy,info_toko,0.7798810026059901,False
+S2620,Daerah mana bg?,info_toko,dummy,info_toko,0.8125912335872394,False
+S2716,bisa cod di banda aceh ga bg?,info_toko,dummy,info_toko,0.9881801999868115,False
+S2717,bisa cod di warkop dekat unsyiah ga bg?,info_toko,dummy,info_toko,0.9661002126864873,False
+S3016,Hari minggu buka ga bang?,info_toko,dummy,info_toko,0.9109722840243859,False
+S3416,"assalammualaikum,,,",sapaan,customer_asli,sapaan,0.7795828373766901,False
+S3516,halo bang,sapaan,dummy,sapaan,0.8820587650589671,False
+S3517,p bang,sapaan,dummy,sapaan,0.8757226855756873,False
+S3518,pagi bg,sapaan,dummy,sapaan,0.5555377537407978,False
+S3519,Selamat siang kak,sapaan,dummy,sapaan,0.9891640277113206,False
+S3520,"hai kak, mau tanya",sapaan,dummy,sapaan,0.9788171803743099,False
+S3521,permisi bang,sapaan,dummy,sapaan,0.5803420841397263,False
+S3522,Salam kenal bg,sapaan,dummy,sapaan,0.9043591250227566,False
+S3523,min,sapaan,dummy,sapaan,0.7672996297028144,False

@@ -1,0 +1,56 @@
+meta {
+  name: Create Product
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "id_unit": "{{testUnitCode}}",
+    "merek": "Bruno",
+    "tipe": "Test Laptop 14",
+    "prosesor": "Intel Core i5-1135G7",
+    "ram_gb": "16",
+    "penyimpanan_gb": 512,
+    "ukuran_layar_inci": 14,
+    "harga_jual": 7500000,
+    "kondisi": "Mulus",
+    "kondisi_ringkas": "Unit uji otomatis dari Bruno, akan dihapus."
+  }
+}
+
+script:pre-request {
+  // Unique code per run (max 20 chars); the server upper-cases it.
+  bru.setVar("testUnitCode", "BRU" + Date.now().toString().slice(-8));
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.status).to.equal(201);
+  });
+
+  test("keeps the requested unit code", function () {
+    expect(res.body.id_unit).to.equal(bru.getVar("testUnitCode"));
+  });
+
+  test("applies defaults and coerces numeric strings", function () {
+    expect(res.body.ram_gb).to.equal(16);
+    expect(res.body.status_stok).to.equal("ready");
+    expect(res.body.aktif).to.equal(true);
+  });
+
+  test("starts with no photos", function () {
+    expect(res.body.foto).to.deep.equal([]);
+    expect(res.body.images).to.deep.equal([]);
+  });
+}

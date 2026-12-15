@@ -1,0 +1,37 @@
+meta {
+  name: Chat Price Lookup
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "brp harga lenovo thinkpad kak?"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("recommends at most 3 ready units", function () {
+    expect(res.body.reply).to.be.a("string").and.not.be.empty;
+    expect(res.body.recommended_units.length).to.be.at.most(3);
+    res.body.recommended_units.forEach((u) => {
+      expect(u.status_stok).to.equal("ready");
+      expect(u.aktif).to.equal(true);
+    });
+  });
+
+  test("intent is a string, or null in keyword fallback", function () {
+    if (res.body.fallback) expect(res.body.intent).to.equal(null);
+    else expect(res.body.intent).to.be.a("string").and.not.be.empty;
+  });
+}

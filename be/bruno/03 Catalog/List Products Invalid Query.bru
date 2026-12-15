@@ -1,0 +1,25 @@
+meta {
+  name: List Products Invalid Query
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/products?max_harga=abc
+  body: none
+  auth: none
+}
+
+params:query {
+  max_harga: abc
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.status).to.equal(422);
+  });
+
+  test("points at max_harga", function () {
+    expect(res.body.detail[0].loc).to.deep.equal(["query", "max_harga"]);
+  });
+}

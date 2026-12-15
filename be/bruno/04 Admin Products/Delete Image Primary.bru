@@ -1,0 +1,21 @@
+meta {
+  name: Delete Image Primary
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/products/{{testUnitCode}}/images/{{imageId2}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.status).to.equal(204);
+  });
+}

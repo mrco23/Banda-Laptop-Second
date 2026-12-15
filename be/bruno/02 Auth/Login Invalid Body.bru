@@ -1,0 +1,30 @@
+meta {
+  name: Login Invalid Body
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "bukan-email",
+    "password": "123"
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.status).to.equal(422);
+  });
+
+  test("reports email and password errors", function () {
+    const fields = res.body.detail.map((d) => d.loc.join("."));
+    expect(fields).to.include("body.email");
+    expect(fields).to.include("body.password");
+  });
+}
