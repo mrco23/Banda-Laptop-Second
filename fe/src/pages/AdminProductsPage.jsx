@@ -26,12 +26,12 @@ const SORT_PARAM = { 'Harga terendah ke tertinggi': 'naik', 'Harga tertinggi ke 
 const PAGE_SIZES = [10, 20, 50]
 const DEFAULT_PAGE_SIZE = 20
 
-// Pagination menampilkan 3 nomor. Semua nomor dirender dalam satu jalur,
-// lalu jalurnya digeser (translateX) supaya perpindahan halaman beranimasi.
+// Pagination menampilkan maksimal 3 nomor, halaman aktif di tengah bila bisa.
 const VISIBLE_PAGES = 3
-const PAGE_SLOT = 38 // lebar tombol (34px) + jarak (4px), harus sama dengan CSS
-const windowStart = (current, total) =>
-  Math.min(Math.max(1, current - 1), Math.max(1, total - VISIBLE_PAGES + 1))
+function visiblePages(current, total) {
+  const start = Math.min(Math.max(1, current - 1), Math.max(1, total - VISIBLE_PAGES + 1))
+  return Array.from({ length: Math.min(VISIBLE_PAGES, total) }, (_, i) => start + i)
+}
 
 // Stagger baris tabel: halus dan singkat, jeda maksimal sampai baris ke-10.
 const STAGGER_STEP_MS = 22
@@ -121,7 +121,6 @@ export default function AdminProductsPage() {
   const firstIndex = (page - 1) * pageSize
   const pageRows = rows.slice(firstIndex, firstIndex + pageSize)
   const lastIndex = firstIndex + pageRows.length
-  const firstVisiblePage = windowStart(page, totalPages)
 
   // Baris muncul bergantian saat data pertama tampil, saat halaman / jumlah baris
   // berubah, dan saat filter status atau urutan harga diganti. Mengetik di
@@ -324,27 +323,21 @@ export default function AdminProductsPage() {
                 <button type="button" className="page-arrow" onClick={() => goToPage(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" title="Halaman sebelumnya">
                   <Icon name="chevronLeft" size={16} />
                 </button>
-                <div className="page-window" style={{ '--visible': Math.min(VISIBLE_PAGES, totalPages) }}>
-                  <ol className="page-track" style={{ transform: `translateX(-${(firstVisiblePage - 1) * PAGE_SLOT}px)` }}>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((item) => {
-                      const visible = item >= firstVisiblePage && item < firstVisiblePage + VISIBLE_PAGES
-                      return (
-                        <li key={item} aria-hidden={!visible}>
-                          <button
-                            type="button"
-                            className={item === page ? 'active' : ''}
-                            aria-current={item === page ? 'page' : undefined}
-                            aria-label={`Halaman ${item}`}
-                            tabIndex={visible ? 0 : -1}
-                            onClick={() => goToPage(item)}
-                          >
-                            {item}
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ol>
-                </div>
+                <ol className="page-numbers">
+                  {visiblePages(page, totalPages).map((item) => (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        className={item === page ? 'active' : ''}
+                        aria-current={item === page ? 'page' : undefined}
+                        aria-label={`Halaman ${item}`}
+                        onClick={() => goToPage(item)}
+                      >
+                        {item}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
                 <button type="button" className="page-arrow" onClick={() => goToPage(page + 1)} disabled={page === totalPages} aria-label="Halaman berikutnya" title="Halaman berikutnya">
                   <Icon name="chevronRight" size={16} />
                 </button>

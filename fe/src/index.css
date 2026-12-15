@@ -705,15 +705,11 @@ tr.is-hidden td:not(:nth-last-child(-n+2)) { opacity: .5; }
 .page-size-menu .filter-popover > button { min-height: 38px; font-size: var(--fs-base); font-weight: 600; font-variant-numeric: tabular-nums; }
 .page-size-menu .filter-popover > button.selected { font-weight: 800; }
 
-/* Pagination: 4 tombol panah + jendela 3 nomor yang bergeser */
+/* Pagination: 4 tombol panah + maksimal 3 nomor halaman (tanpa overflow,
+   jadi efek naik saat hover tidak terpotong) */
 .pagination .page-arrow { width: 34px; min-width: 34px; flex: none; padding: 0; }
-.page-window { flex: none; width: calc(var(--visible) * 34px + (var(--visible) - 1) * 4px); overflow: hidden; margin: 0 2px; }
-.page-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; transition: transform .32s cubic-bezier(.22,1,.36,1); }
-.page-track li { flex: none; }
-.page-track button { width: 34px; padding: 0; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
-@media (prefers-reduced-motion: reduce) {
-  .page-track, .page-track button { transition: none; }
-}
+.page-numbers { list-style: none; margin: 0 2px; padding: 0; display: flex; flex: none; gap: 4px; }
+.page-numbers button { width: 34px; padding: 0; }
 @media (max-width: 700px) {
   .page-size-menu .filter-popover { bottom: 14px; width: auto; }
   .page-size-menu .filter-popover > button { min-height: 48px; font-size: var(--fs-lg); }
