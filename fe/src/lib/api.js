@@ -1,87 +1,36 @@
-import { API_BASE, getAuthToken } from './http.js'
+import { http } from './http.js'
 
-// Token helpers now live in http.js (shared with the axios client).
+// Token helpers live in http.js (shared with the axios client).
 export { getAuthToken, setAuthToken } from './http.js'
 
-async function request(path, options = {}) {
-  const token = getAuthToken()
-  const headers = {
-    ...(options.headers || {}),
-  }
-
-  if (!(options.body instanceof FormData)) {
-    headers['Content-Type'] = 'application/json'
-  }
-  if (token) {
-    headers.Authorization = `Bearer ${token}`
-  }
-
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  })
-
-  if (response.status === 204) return null
-
-  const data = await response.json().catch(() => null)
-  if (!response.ok) {
-    const message =
-      (typeof data?.detail === 'string' && data.detail) ||
-      `Permintaan gagal (${response.status})`
-    const error = new Error(message)
-    error.status = response.status // dipakai untuk membedakan token ditolak (401) dari error lain
-    throw error
-  }
-  return data
-}
-
+// All calls go through the axios client in http.js: it adds the Bearer token,
+// returns response.data directly, and rejects with an Error that carries
+// .status and .detail from the backend.
 export const api = {
   // Auth
-  login: (email, password) =>
-    request('/api/v1/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    }),
-  getMe: () => request('/api/v1/auth/me'),
+  login: (email, password) => http.post('/auth/login', { email, password }),
+  getMe: () => http.get('/auth/me'),
 
   // Products
   getProducts: (includeInactive = true) =>
-    request(`/api/v1/products?include_inactive=${includeInactive}`),
-  createProduct: (unit) =>
-    request('/api/v1/products', {
-      method: 'POST',
-      body: JSON.stringify(unit),
-    }),
-  updateProduct: (unitCode, payload) =>
-    request(`/api/v1/products/${unitCode}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
-  deleteProduct: (unitCode) =>
-    request(`/api/v1/products/${unitCode}`, {
-      method: 'DELETE',
-    }),
+    http.get('/products', { params: { include_inactive: includeInactive } }),
+  createProduct: (unit) => http.post('/products', unit),
+  updateProduct: (unitCode, payload) => http.put(`/products/${unitCode}`, payload),
+  deleteProduct: (unitCode) => http.delete(`/products/${unitCode}`),
 
   // Product Images
   uploadImages: (unitCode, files) => {
     const formData = new FormData()
     files.forEach((file) => formData.append('files', file))
-    return request(`/api/v1/products/${unitCode}/images`, {
-      method: 'POST',
-      body: formData,
-    })
+    // Several photos can take longer than the client's 15s default.
+    return http.post(`/products/${unitCode}/images`, formData, { timeout: 60000 })
   },
   deleteImage: (unitCode, imageId) =>
-    request(`/api/v1/products/${unitCode}/images/${imageId}`, {
-      method: 'DELETE',
-    }),
+    http.delete(`/products/${unitCode}/images/${imageId}`),
 
   // Store Settings
-  getSettings: () => request('/api/v1/settings'),
-  updateSettings: (waNumber) =>
-    request('/api/v1/settings', {
-      method: 'PUT',
-      body: JSON.stringify({ wa_number: waNumber }),
-    }),
-  // Chat: see chatApi.js (axios)
+  getSettings: () => http.get('/settings'),
+  updateSettings: (waNumber) => http.put('/settings', { wa_number: waNumber }),
+
+  // Chat: see chatApi.js
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import Icon from '../Icon.jsx'
 import Logo from '../Logo.jsx'
 import { useUnits } from '../../store/UnitsContext.jsx'
@@ -9,6 +9,9 @@ const NAV_ITEMS = [
   { to: '/admin/produk', icon: 'package', label: 'Produk' },
   { to: '/admin/pengaturan', icon: 'settings', label: 'Pengaturan' },
 ]
+
+// Halaman yang menampilkan skeleton-nya sendiri saat data dimuat.
+const PAGES_WITH_OWN_LOADING = new Set(['/admin/produk', '/admin/pengaturan'])
 
 const COLLAPSED_KEY = 'banda-laptop-second:sidebar-collapsed'
 const MOBILE_QUERY = '(max-width: 700px)'
@@ -29,9 +32,18 @@ function initialCollapsed() {
 export default function AdminLayout() {
   const { admin, loading, authChecking, authError, retryAuth, logout } = useUnits()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(initialCollapsed)
 
-  if (loading || authChecking) return null
+  // Selama token dicek: tampilkan kerangka panel admin, bukan layar kosong.
+  if (authChecking) {
+    return (
+      <div className={`admin-shell admin-shell-loading ${collapsed ? 'sidebar-collapsed' : ''}`}>
+        <aside className="admin-sidebar" aria-hidden="true" />
+        <main className="admin-main"><AdminPageSkeleton /></main>
+      </div>
+    )
+  }
   if (!admin && authError) {
     return (
       <div className="admin-offline" role="alert">
@@ -104,8 +116,24 @@ export default function AdminLayout() {
       </aside>
       <button type="button" className="sidebar-backdrop" aria-label="Tutup sidebar" tabIndex={-1} onClick={() => setCollapsed(true)} />
       <main className="admin-main">
-        <Outlet />
+        {loading && !PAGES_WITH_OWN_LOADING.has(pathname) ? <AdminPageSkeleton /> : <Outlet />}
       </main>
+    </div>
+  )
+}
+
+// Kerangka abu-abu untuk halaman yang belum punya skeleton sendiri
+// (Dashboard, Form Unit) selama data pertama dimuat.
+function AdminPageSkeleton() {
+  return (
+    <div className="admin-page-skeleton" aria-busy="true" aria-label="Memuat data">
+      <span className="skeleton sk-crumb" />
+      <span className="skeleton sk-title" />
+      <span className="skeleton sk-text" />
+      <div className="sk-cards">
+        {[0, 1, 2, 3].map((key) => <span key={key} className="skeleton sk-card" />)}
+      </div>
+      <span className="skeleton sk-panel" />
     </div>
   )
 }
