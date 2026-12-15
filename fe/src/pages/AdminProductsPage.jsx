@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AdminHeader } from '../components/admin/AdminLayout.jsx'
+import FilterMenu from '../components/FilterMenu.jsx'
 import Icon from '../components/Icon.jsx'
 import UnitImage from '../components/UnitImage.jsx'
 import { useUnits } from '../store/UnitsContext.jsx'
@@ -13,18 +14,27 @@ const FILTERS = {
   Nonaktif: (unit) => !unit.aktif,
 }
 
+const PRICE_SORTS = {
+  Default: null,
+  'Harga terendah ke tertinggi': (a, b) => a.harga_jual - b.harga_jual,
+  'Harga tertinggi ke terendah': (a, b) => b.harga_jual - a.harga_jual,
+}
+
 export default function AdminProductsPage() {
   const navigate = useNavigate()
   const { units, toggleActive, toggleStock } = useUnits()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('Semua')
+  const [priceSort, setPriceSort] = useState('Default')
 
   const rows = useMemo(() => {
     const keyword = query.trim().toLowerCase()
-    return units.filter(
+    const filtered = units.filter(
       (unit) => FILTERS[filter](unit) && `${unitName(unit)} ${unit.prosesor} ${unit.id_unit}`.toLowerCase().includes(keyword),
     )
-  }, [units, query, filter])
+    const comparePrices = PRICE_SORTS[priceSort]
+    return comparePrices ? filtered.sort(comparePrices) : filtered
+  }, [units, query, filter, priceSort])
 
   return (
     <>
@@ -40,7 +50,7 @@ export default function AdminProductsPage() {
         </div>
         <div className="table-toolbar">
           <div className="table-search">
-            <Icon name="search" size={18} />
+            <Icon name="search" size={24} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari unit, prosesor, atau kode..." aria-label="Cari unit" />
           </div>
           <div className="filter-chips" role="group" aria-label="Filter unit">
@@ -54,7 +64,19 @@ export default function AdminProductsPage() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Unit</th><th>Merek</th><th>Harga</th><th>Kondisi</th><th>Status</th><th>Aktif</th><th>Aksi</th></tr>
+              <tr>
+                <th>Unit</th><th>Merek</th>
+                <th className="price-sort-header">
+                  <FilterMenu
+                    label=""
+                    triggerLabel="Harga"
+                    value={priceSort}
+                    options={Object.keys(PRICE_SORTS)}
+                    onChange={setPriceSort}
+                  />
+                </th>
+                <th>Kondisi</th><th>Status</th><th>Aktif</th><th>Aksi</th>
+              </tr>
             </thead>
             <tbody>
               {rows.map((unit) => (
