@@ -123,9 +123,9 @@ export default function AdminProductsPage() {
   const lastIndex = firstIndex + pageRows.length
   const firstVisiblePage = windowStart(page, totalPages)
 
-  // Baris muncul bergantian hanya saat data pertama tampil dan saat halaman /
-  // jumlah baris berubah. Mengetik di pencarian (tetap di halaman yang sama)
-  // atau mengubah status satu unit tidak memicu animasi.
+  // Baris muncul bergantian saat data pertama tampil, saat halaman / jumlah baris
+  // berubah, dan saat filter status atau urutan harga diganti. Mengetik di
+  // pencarian atau mengubah status satu unit sengaja tidak memicu animasi.
   useLayoutEffect(() => {
     const tbody = tbodyRef.current
     if (loading || !tbody) return undefined
@@ -139,7 +139,7 @@ export default function AdminProductsPage() {
       }),
     )
     return () => animations.forEach((animation) => animation.cancel())
-  }, [loading, page, pageSize])
+  }, [loading, page, pageSize, filter, priceSort])
 
   // Pindah halaman lewat tombol pagination: gulir ke atas tabel.
   useEffect(() => {
