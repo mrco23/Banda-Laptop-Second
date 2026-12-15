@@ -36,7 +36,10 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <AdminHeader kicker="Panel Pengelolaan" title="Dashboard" />
+      <AdminHeader
+        title="Dashboard"
+        description={`Ringkasan katalog: ${stats.total} unit, ${stats.ready} siap dijual.`}
+      />
 
       <div className="summary-grid">
         <div><span className="summary-icon blue"><Icon name="package" /></span><p>Total Unit<strong>{stats.total}</strong><small>Semua unit tercatat</small></p></div>

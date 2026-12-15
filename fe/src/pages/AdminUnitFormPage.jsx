@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { AdminHeader } from '../components/admin/AdminLayout.jsx'
 import Icon from '../components/Icon.jsx'
 import { nextUnitId, useUnits } from '../store/UnitsContext.jsx'
@@ -37,6 +37,10 @@ function validate(form) {
 
 function UnitForm({ id }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  // Kembali ke daftar Produk dengan pencarian & filter terakhir (dikirim lewat state).
+  const backTo = location.state?.from?.startsWith('/admin/produk') ? location.state.from : '/admin/produk'
+  const trail = [{ label: 'Produk', to: backTo }]
   const { units, saveUnit, deleteUnitImage } = useUnits()
   const existing = id ? units.find((unit) => unit.id_unit === id) : null
   const [form, setForm] = useState(() => existing ?? emptyUnit(nextUnitId(units)))
@@ -63,10 +67,10 @@ function UnitForm({ id }) {
   if (id && !existing) {
     return (
       <>
-        <AdminHeader kicker="Informasi Unit" title="Unit tidak ditemukan" />
+        <AdminHeader title="Unit tidak ditemukan" trail={trail} />
         <p className="text-sm text-slate-500">
           Unit {id} tidak ada.{' '}
-          <Link className="font-semibold text-blue-600" to="/admin/produk">
+          <Link className="font-semibold text-blue-600" to={backTo}>
             Kembali ke daftar unit
           </Link>
         </p>
@@ -107,7 +111,7 @@ function UnitForm({ id }) {
         },
         selectedFiles,
       )
-      navigate('/admin/produk')
+      navigate(backTo)
     } catch (err) {
       setSubmitError(err.message || 'Gagal menyimpan unit.')
     } finally {
@@ -125,7 +129,15 @@ function UnitForm({ id }) {
 
   return (
     <>
-      <AdminHeader kicker="Informasi Unit" title={existing ? `Edit ${existing.id_unit}` : 'Tambah Unit Baru'} />
+      <AdminHeader
+        title={existing ? `Edit ${existing.id_unit}` : 'Tambah Unit Baru'}
+        trail={trail}
+        description={
+          existing
+            ? `${existing.merek} ${existing.tipe}`
+            : 'Lengkapi spesifikasi, harga, dan foto unit.'
+        }
+      />
       <form className="product-form page-form" onSubmit={submit} noValidate>
         <div className="form-header">
           <div>
@@ -215,7 +227,7 @@ function UnitForm({ id }) {
           </label>
         </div>
         <div className="form-actions">
-          <button type="button" className="cancel" onClick={() => navigate('/admin/produk')}>Batal</button>
+          <button type="button" className="cancel" onClick={() => navigate(backTo)}>Batal</button>
           <button type="submit" className="save" disabled={saving}><Icon name="check" /> {saving ? 'Menyimpan...' : 'Simpan Unit'}</button>
         </div>
         <datalist id="merek-options">{suggestions.merek.map((value) => <option key={value} value={value} />)}</datalist>

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { AdminHeader } from '../components/admin/AdminLayout.jsx'
 import FilterMenu from '../components/FilterMenu.jsx'
 import Icon from '../components/Icon.jsx'
@@ -20,25 +20,81 @@ const PRICE_SORTS = {
   'Harga tertinggi ke terendah': (a, b) => b.harga_jual - a.harga_jual,
 }
 
+// Nilai di URL (?q=&status=&harga=) supaya pencarian tetap ada setelah edit unit.
+const STATUS_PARAM = { Ready: 'ready', Terjual: 'terjual', Nonaktif: 'nonaktif' }
+const SORT_PARAM = { 'Harga terendah ke tertinggi': 'naik', 'Harga tertinggi ke terendah': 'turun' }
+const fromParam = (map, value, fallback) =>
+  Object.keys(map).find((key) => map[key] === value) ?? fallback
+
+// Semua kata harus muncul, urutan bebas: "t480 lenovo" cocok dengan "Lenovo ThinkPad T480".
+const matchesWords = (unit, words) => {
+  const text = `${unitName(unit)} ${unit.prosesor} ${unit.id_unit}`.toLowerCase()
+  return words.every((word) => text.includes(word))
+}
+
 export default function AdminProductsPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { units, toggleActive, toggleStock } = useUnits()
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('Semua')
-  const [priceSort, setPriceSort] = useState('Default')
+  const [params, setParams] = useSearchParams()
+  const searchRef = useRef(null)
+
+  // Input punya state sendiri agar mengetik tetap responsif; URL ikut diperbarui.
+  const [query, setQueryState] = useState(() => params.get('q') ?? '')
+  const filter = fromParam(STATUS_PARAM, params.get('status'), 'Semua')
+  const priceSort = fromParam(SORT_PARAM, params.get('harga'), 'Default')
+  const isFiltered = query.trim() !== '' || filter !== 'Semua'
+  // Halaman form kembali ke daftar dengan pencarian & filter yang sama.
+  const backState = { from: location.pathname + location.search }
+
+  const updateParams = (changes) => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value)
+          else next.delete(key)
+        }
+        return next
+      },
+      { replace: true },
+    )
+  }
+  const setQuery = (value) => {
+    setQueryState(value)
+    updateParams({ q: value })
+  }
+  const setFilter = (name) => updateParams({ status: STATUS_PARAM[name] })
+  const setPriceSort = (name) => updateParams({ harga: SORT_PARAM[name] })
+
+  const clearSearch = () => {
+    setQuery('')
+    searchRef.current?.focus()
+  }
+  const resetAll = () => {
+    setQueryState('')
+    updateParams({ q: '', status: '' })
+    searchRef.current?.focus()
+  }
 
   const rows = useMemo(() => {
-    const keyword = query.trim().toLowerCase()
-    const filtered = units.filter(
-      (unit) => FILTERS[filter](unit) && `${unitName(unit)} ${unit.prosesor} ${unit.id_unit}`.toLowerCase().includes(keyword),
-    )
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const filtered = units.filter((unit) => FILTERS[filter](unit) && matchesWords(unit, words))
     const comparePrices = PRICE_SORTS[priceSort]
     return comparePrices ? filtered.sort(comparePrices) : filtered
   }, [units, query, filter, priceSort])
 
   return (
     <>
-      <AdminHeader kicker="Panel Pengelolaan" title="Produk" />
+      <AdminHeader
+        title="Produk"
+        description="Kelola unit, status stok, dan tampilan unit di katalog."
+        actions={
+          <button type="button" className="primary" onClick={() => navigate('/admin/produk/baru', { state: backState })} aria-label="Tambah Unit" title="Tambah Unit">
+            <Icon name="plus" /> Tambah Unit
+          </button>
+        }
+      />
 
       <section className="admin-table-card">
         <div className="admin-table-head">
@@ -46,12 +102,29 @@ export default function AdminProductsPage() {
             <h3>Daftar Unit Laptop</h3>
             <p>Klik status untuk menandai Ready/Terjual. Matikan "Aktif" untuk menonaktifkan unit — unit nonaktif tidak tampil di katalog dan bisa diaktifkan lagi kapan saja.</p>
           </div>
-          <button onClick={() => navigate('/admin/produk/baru')}><Icon name="plus" /> Tambah Unit</button>
         </div>
         <div className="table-toolbar">
           <div className="table-search">
-            <Icon name="search" size={24} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari unit, prosesor, atau kode..." aria-label="Cari unit" />
+            <Icon name="search" size={18} />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && query) {
+                  event.preventDefault()
+                  setQuery('')
+                }
+              }}
+              placeholder="Cari merek, tipe, atau kode"
+              aria-label="Cari unit"
+            />
+            {query && (
+              <button type="button" className="search-clear" onClick={clearSearch} aria-label="Hapus pencarian" title="Hapus pencarian (Esc)">
+                <Icon name="x" size={14} />
+              </button>
+            )}
           </div>
           <div className="filter-chips" role="group" aria-label="Filter unit">
             {Object.entries(FILTERS).map(([name, test]) => (
@@ -60,6 +133,9 @@ export default function AdminProductsPage() {
               </button>
             ))}
           </div>
+          <p className="table-count" aria-live="polite">
+            {isFiltered ? <><b>{rows.length}</b> dari {units.length} unit</> : <><b>{units.length}</b> unit</>}
+          </p>
         </div>
         <div className="table-wrap">
           <table>
@@ -119,14 +195,26 @@ export default function AdminProductsPage() {
                       ) : (
                         <span className="is-disabled" title="Unit nonaktif tidak tampil di katalog"><Icon name="eyeOff" size={17} /></span>
                       )}
-                      <Link to={`/admin/produk/${unit.id_unit}/edit`} title="Edit"><Icon name="edit" size={17} /></Link>
+                      <Link to={`/admin/produk/${unit.id_unit}/edit`} state={backState} title="Edit"><Icon name="edit" size={17} /></Link>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {rows.length === 0 && <p className="table-empty">Tidak ada unit yang cocok.</p>}
+          {rows.length === 0 && (
+            <div className="table-empty">
+              <Icon name="search" size={22} />
+              <p>
+                {query.trim()
+                  ? <>Tidak ada unit untuk <b>“{query.trim()}”</b>{filter !== 'Semua' && <> dengan status <b>{filter}</b></>}.</>
+                  : <>Belum ada unit dengan status <b>{filter}</b>.</>}
+              </p>
+              {isFiltered && (
+                <button type="button" className="cancel" onClick={resetAll}>Reset pencarian &amp; filter</button>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </>

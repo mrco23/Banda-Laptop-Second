@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import Icon from '../Icon.jsx'
 import Logo from '../Logo.jsx'
 import { useUnits } from '../../store/UnitsContext.jsx'
@@ -27,10 +27,23 @@ function initialCollapsed() {
 }
 
 export default function AdminLayout() {
-  const { admin, loading } = useUnits()
+  const { admin, loading, authChecking, authError, retryAuth, logout } = useUnits()
+  const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(initialCollapsed)
 
-  if (loading) return null
+  if (loading || authChecking) return null
+  if (!admin && authError) {
+    return (
+      <div className="admin-offline" role="alert">
+        <Icon name="refresh" size={26} />
+        <h1>Server tidak dapat dihubungi</h1>
+        <p>Sesi admin Anda masih tersimpan. Pastikan backend berjalan, lalu coba lagi.</p>
+        <button type="button" className="save" onClick={retryAuth}>
+          <Icon name="refresh" size={16} /> Coba lagi
+        </button>
+      </div>
+    )
+  }
   if (!admin) return <Navigate to="/login" replace />
 
   const toggleSidebar = () => {
@@ -48,11 +61,18 @@ export default function AdminLayout() {
     if (isMobile()) setCollapsed(true)
   }
 
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
+
   return (
     <div className={`admin-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <aside className="admin-sidebar" aria-label="Navigasi admin">
         <div className="admin-sidebar-top">
-          <Logo inverse />
+          <Link to="/" className="admin-logo-link" aria-label="Ke beranda Banda Laptop Second" title="Ke beranda">
+            <Logo inverse />
+          </Link>
           <button
             type="button"
             className="sidebar-toggle"
@@ -71,6 +91,9 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+        <button type="button" className="sidebar-logout" onClick={handleLogout} title="Keluar dari panel admin">
+          <Icon name="power" /> <span className="nav-label">Keluar</span>
+        </button>
         <div className="admin-user">
           <div>BL</div>
           <span>
@@ -87,22 +110,35 @@ export default function AdminLayout() {
   )
 }
 
-export function AdminHeader({ kicker, title }) {
-  const navigate = useNavigate()
-  const { logout } = useUnits()
-
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-  }
+// Judul halaman admin.
+// - trail: halaman induk di breadcrumb, mis. [{ label: 'Produk', to: '/admin/produk' }]
+// - crumb: label halaman ini di breadcrumb (default: title)
+// - actions: aksi utama halaman, tampil di kanan judul
+export function AdminHeader({ title, description, trail = [], crumb, actions }) {
+  useEffect(() => {
+    const previous = document.title
+    document.title = `${title} · Admin Banda Laptop`
+    return () => {
+      document.title = previous
+    }
+  }, [title])
 
   return (
-    <header>
-      <div><span>{kicker}</span><h2>{title}</h2></div>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => navigate('/')}><Icon name="x" /> Tutup Dashboard</button>
-        <button type="button" onClick={handleLogout}><Icon name="arrow" /> Logout</button>
+    <header className="admin-page-header">
+      <div className="admin-page-title">
+        <nav aria-label="Breadcrumb">
+          <ol className="admin-breadcrumb">
+            <li><Link to="/admin">Admin</Link></li>
+            {trail.map((item) => (
+              <li key={item.to}><Link to={item.to}>{item.label}</Link></li>
+            ))}
+            <li aria-current="page">{crumb ?? title}</li>
+          </ol>
+        </nav>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
       </div>
+      {actions && <div className="admin-page-actions">{actions}</div>}
     </header>
   )
 }

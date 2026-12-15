@@ -28,7 +28,9 @@ async function request(path, options = {}) {
     const message =
       (typeof data?.detail === 'string' && data.detail) ||
       `Permintaan gagal (${response.status})`
-    throw new Error(message)
+    const error = new Error(message)
+    error.status = response.status // dipakai untuk membedakan token ditolak (401) dari error lain
+    throw error
   }
   return data
 }

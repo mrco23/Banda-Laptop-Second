@@ -92,14 +92,14 @@ export default function AdminSettingsPage() {
   } else if (local && !isChanged) {
     hint = { tone: '', text: 'Nomor ini sama dengan nomor yang sedang aktif.' }
   } else if (isValid) {
-    hint = { tone: 'is-ok', text: `Format valid: ${formatWa(fullNumber)}. Pembeli akan diarahkan ke nomor ini.` }
+    hint = { tone: 'is-ok', text: `Format valid: ${formatWa(fullNumber)}` }
   } else if (submitted) {
     hint = { tone: 'is-error', text: 'Nomor WhatsApp wajib diisi.' }
   }
 
   return (
     <>
-      <AdminHeader kicker="Panel Pengelolaan" title="Pengaturan" />
+      <AdminHeader title="Pengaturan" description="Informasi kontak toko yang tampil untuk pembeli." />
       <section className="admin-table-card settings-card">
         <div className="admin-table-head">
           <div>
