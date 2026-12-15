@@ -469,7 +469,31 @@ tr.is-hidden td:not(:nth-last-child(-n+2)) { opacity: .5; }
 .settings-form > label { display: flex; flex-direction: column; gap: 7px; max-width: 380px; color: #3e4d63; font-size: 9px; font-weight: 600; }
 .settings-form > label.has-error .login-input { border-color: #e26a6a; }
 .settings-actions { display: flex; gap: 8px; }
-.settings-actions .cancel, .settings-actions .save { height: 39px; padding: 0 16px; border-radius: 8px; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 7px; text-decoration: none; }
+.settings-actions .cancel, .settings-actions .save, .wa-current-actions .cancel, .wa-current-actions .save { height: 39px; padding: 0 16px; border-radius: 8px; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 7px; text-decoration: none; }
+.settings-card .save:disabled { background: #b9cde9; cursor: not-allowed; }
+.settings-card .cancel:disabled { opacity: .6; cursor: not-allowed; }
+/* Nomor WhatsApp: mode lihat (kartu nomor aktif) dan mode ubah */
+.wa-current { margin: 4px 20px 20px; padding: 14px 16px; border: 1px solid #e1e7ee; border-radius: 12px; background: #fbfcfe; display: flex; align-items: center; gap: 14px; }
+.wa-current-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; display: grid; place-items: center; background: #e7f7ef; color: var(--green); }
+.wa-current-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wa-current-text small { color: #7a8799; font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.wa-current-text strong { color: #1f2f45; font-size: 15px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.wa-skeleton { display: block; width: 160px; height: 18px; border-radius: 6px; background: linear-gradient(90deg, #edf1f6 25%, #f6f8fb 50%, #edf1f6 75%); background-size: 200% 100%; animation: waShimmer 1.2s linear infinite; }
+@keyframes waShimmer { to { background-position: -200% 0; } }
+.wa-current-actions { display: flex; gap: 8px; flex: none; }
+.wa-edit { animation: btnSwap .25s ease; }
+.wa-prefix { padding-right: 10px; border-right: 1px solid #dce3ec; color: #263850; font-size: 11px; font-weight: 700; }
+.wa-input input { letter-spacing: .03em; }
+.wa-hint { display: flex; align-items: center; gap: 5px; color: #7a8799; font-size: 8px; font-weight: 500; }
+.wa-hint.is-ok { color: var(--green); font-weight: 600; }
+.wa-hint.is-error { color: #d34141; }
+.settings-form > label.has-error .login-input { background: #fffafa; box-shadow: 0 0 0 3px #fff0f0; }
+.settings-notice { margin: -8px 20px 18px; display: flex; align-items: center; gap: 6px; color: var(--green); font-size: 9px; font-weight: 600; animation: btnSwap .25s ease; }
+@media (max-width: 700px) {
+  .wa-current { flex-wrap: wrap; }
+  .wa-current-actions { width: 100%; }
+  .wa-current-actions > * { flex: 1; justify-content: center; }
+}
 .danger-outline { height: 38px; padding: 0 13px; border: 1px solid #f3c4c4; border-radius: 9px; background: #fff7f7; color: #d94c4c; display: flex; align-items: center; gap: 7px; font-size: 9px; font-weight: 700; }
 
 @media (max-width: 1024px) {
