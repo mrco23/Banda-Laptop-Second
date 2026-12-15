@@ -7,7 +7,7 @@ import { waLink } from '../lib/format.js'
 const WA_PATTERN = /^62\d{8,13}$/
 
 export default function AdminSettingsPage() {
-  const { waNumber, setWaNumber, resetData } = useUnits()
+  const { waNumber, setWaNumber } = useUnits()
   const [value, setValue] = useState(waNumber)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -22,13 +22,6 @@ export default function AdminSettingsPage() {
     setWaNumber(normalized)
     setValue(normalized)
     setSaved(true)
-  }
-
-  const confirmReset = () => {
-    if (window.confirm('Kembalikan semua data unit dan nomor WhatsApp ke data awal dari dataset? Perubahan admin di browser ini akan hilang.')) {
-      resetData()
-      window.location.reload()
-    }
   }
 
   return (
@@ -65,16 +58,6 @@ export default function AdminSettingsPage() {
             <button type="submit" className="save"><Icon name="check" /> Simpan</button>
           </div>
         </form>
-      </section>
-
-      <section className="admin-table-card settings-card">
-        <div className="admin-table-head">
-          <div>
-            <h3>Data prototipe</h3>
-            <p>Selama backend belum tersedia, perubahan admin disimpan di browser ini saja.</p>
-          </div>
-          <button className="danger-outline" onClick={confirmReset}><Icon name="refresh" /> Reset ke dataset</button>
-        </div>
       </section>
     </>
   )

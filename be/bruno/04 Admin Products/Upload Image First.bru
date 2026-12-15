@@ -1,0 +1,42 @@
+meta {
+  name: Upload Image First
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/products/{{testUnitCode}}/images
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  files: @file(fixtures/sample.png)
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("imageId1", res.body[0].id);
+  }
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.status).to.equal(201);
+  });
+
+  test("first photo becomes primary", function () {
+    expect(res.body).to.have.lengthOf(1);
+    expect(res.body[0].is_primary).to.equal(true);
+    expect(res.body[0].sort_order).to.equal(0);
+  });
+
+  test("is stored under the unit code", function () {
+    expect(res.body[0].storage_path.startsWith(bru.getVar("testUnitCode") + "/")).to.equal(true);
+    expect(res.body[0].image_url).to.match(/^https?:\/\//);
+  });
+}

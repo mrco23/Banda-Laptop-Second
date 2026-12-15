@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router'
 import FilterMenu from '../components/FilterMenu.jsx'
 import Icon from '../components/Icon.jsx'
-import ProductCard from '../components/ProductCard.jsx'
+import ProductCard, { ProductCardSkeleton } from '../components/ProductCard.jsx'
+import RollingNumber from '../components/RollingNumber.jsx'
 import { useUnits } from '../store/UnitsContext.jsx'
 import { isReady, unitName } from '../lib/format.js'
 import { useReveal } from '../lib/useReveal.js'
 
 const PAGE_SIZE = 9
+const SKELETON_COUNT = 6
 const ALL_BRANDS = 'Semua Merek'
 const PRICE_RANGES = {
   'Semua Harga': () => true,
@@ -32,7 +34,7 @@ function scrollToSection(id) {
 }
 
 export default function HomePage() {
-  const { publicUnits } = useUnits()
+  const { publicUnits, loading } = useUnits()
   const location = useLocation()
   const [brand, setBrand] = useState(ALL_BRANDS)
   const [price, setPrice] = useState('Semua Harga')
@@ -66,7 +68,6 @@ export default function HomePage() {
       .sort(SORTS[sort])
   }, [publicUnits, brand, price, status, sort, query])
 
-  // Any filter change starts the list from the first page again.
   const resetting = (setter) => (value) => {
     setter(value)
     setLimit(PAGE_SIZE)
@@ -80,12 +81,13 @@ export default function HomePage() {
 
   return (
     <main>
-      <section className="hero" id="beranda" data-reveal>
+      {/* No data-reveal here: the hero runs its own staged entrance (see "Hero" in index.css). */}
+      <section className="hero" id="beranda">
         <div className="hero-glow" />
         <div className="hero-content">
           <div className="hero-copy">
-            <div className="eyebrow"><Icon name="sparkles" size={16} /> Partner laptop second tepercaya</div>
-            <h1>Temukan Laptop Second <span>Berkualitas</span> untuk Kebutuhanmu</h1>
+            <div className="eyebrow"><Icon name="sparkles" size={16} /> Partner laptop second terpercaya</div>
+            <h1>Temukan Laptop Second <span>Berkualitas</span> untuk Kebutuhan Anda</h1>
             <p>Pilihan laptop bekas berkualitas dengan harga terjangkau. Temukan laptop yang sesuai dengan kebutuhan dan budget Anda.</p>
             <form className="hero-search" onSubmit={submitHeroSearch}>
               <Icon name="search" />
@@ -93,12 +95,12 @@ export default function HomePage() {
               <button type="submit">Jelajahi Katalog <Icon name="arrow" size={18} /></button>
             </form>
             <div className="hero-benefits">
-              <span><b><Icon name="shield" size={18} /></b><em><strong>Kualitas terpilih</strong>Unit sudah diperiksa</em></span>
+              <span><b><Icon name="shield" size={18} /></b><em><strong>Kualitas jelas</strong>Unit sudah diperiksa</em></span>
               <span>
                 <b><Icon name="wallet" size={18} /></b>
-                <em><strong>Harga bersahabat</strong>{cheapestReady ? `Mulai ${Math.floor(cheapestReady / 1_000_000)} jutaan` : 'Sesuai budget'}</em>
+                <em><strong>Harga terjangkau</strong>{cheapestReady ? `Mulai ${Math.floor(cheapestReady / 1_000_000)} jutaan` : 'Sesuai budget'}</em>
               </span>
-              <span><b><Icon name="bot" size={18} /></b><em><strong>Dibantu AI</strong>Rekomendasi personal</em></span>
+              <span><b><Icon name="bot" size={18} /></b><em><strong>Asisten AI</strong>Rekomendasi personal</em></span>
             </div>
           </div>
           <div className="hero-visual">
@@ -122,7 +124,7 @@ export default function HomePage() {
             <h2>Katalog Laptop Kami</h2>
             <p>Setiap unit punya kondisi dan harga sendiri. Unit yang sudah terjual tetap ditampilkan sebagai referensi.</p>
           </div>
-          <div className="result-count"><strong>{filtered.length}</strong><span>unit ditemukan</span></div>
+          <div className="result-count"><strong>{loading ? '…' : <RollingNumber value={filtered.length} />}</strong><span>unit ditemukan</span></div>
         </div>
         <div className="filter-bar">
           <div className="catalog-search">
@@ -134,8 +136,16 @@ export default function HomePage() {
           <FilterMenu label="Status" value={status} options={Object.keys(STATUS_FILTERS)} onChange={resetting(setStatus)} />
           <FilterMenu label="Urutkan" value={sort} options={Object.keys(SORTS)} onChange={resetting(setSort)} />
         </div>
-        <div className="product-grid">
-          {filtered.slice(0, limit).map((unit) => <ProductCard key={unit.id_unit} unit={unit} />)}
+        <div className="product-grid" aria-busy={loading}>
+          {loading ? (
+            <>
+              <span className="sr-only" role="status">Memuat katalog laptop…</span>
+              {Array.from({ length: SKELETON_COUNT }, (_, i) => <ProductCardSkeleton key={i} />)}
+            </>
+          ) : (
+            // Each "load more" batch staggers from the start again.
+            filtered.slice(0, limit).map((unit, i) => <ProductCard key={unit.id_unit} unit={unit} index={i % PAGE_SIZE} />)
+          )}
         </div>
         {filtered.length > limit && (
           <div className="load-more">
@@ -144,7 +154,7 @@ export default function HomePage() {
             </button>
           </div>
         )}
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="empty-state">
             <Icon name="search" size={30} />
             <h3>Unit tidak ditemukan</h3>
@@ -160,7 +170,9 @@ export default function HomePage() {
           <p className="about-kicker">KENAPA BANDA LAPTOP SECOND?</p>
           <h2>Laptop tepat, untuk langkah yang lebih hebat.</h2>
         </div>
-        <p>Kami membantu pelajar, profesional, dan pelaku usaha menemukan laptop second berkualitas tanpa harus bingung memilih. Setiap informasi disajikan dengan jelas dan didukung asisten belanja AI.</p>
+        <p>Kami membantu pelajar, profesional, dan pelaku usaha menemukan laptop second berkualitas tanpa harus bingung memilih. Setiap detail unit kami sajikan secara jelas dan transparan, dilengkapi dengan asisten belanja AI yang membantu Anda menemukan rekomendasi paling pas sesuai kebutuhan dan budget.
+
+Kami melayani COD untuk area Banda Aceh dan Aceh Besar agar transaksi bisa dilakukan secara langsung dan lebih meyakinkan, kami juga  mendukung pengiriman ke luar kota via delivery.</p>
         <div className="about-stats">
           <span><strong>{publicUnits.length}+</strong>Unit telah ditawarkan</span>
           <span><strong>{brands.length}</strong>Merek tepercaya</span>

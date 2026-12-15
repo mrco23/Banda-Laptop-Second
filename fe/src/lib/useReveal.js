@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 
-// Fades in every [data-reveal] element on the page as it scrolls into view.
 export function useReveal(deps = []) {
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll('[data-reveal]:not(.is-visible)'))
@@ -20,6 +19,5 @@ export function useReveal(deps = []) {
     )
     elements.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 }
