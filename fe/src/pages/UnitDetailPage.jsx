@@ -96,7 +96,7 @@ export default function UnitDetailPage() {
             </div>
           </ViewTransition>
           {unit.foto.length > 1 && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto">
               {unit.foto.map((src, index) => (
                 <button
                   key={src}

@@ -91,7 +91,7 @@ export default function HomePage() {
             <p>Pilihan laptop bekas berkualitas dengan harga terjangkau. Temukan laptop yang sesuai dengan kebutuhan dan budget Anda.</p>
             <form className="hero-search" onSubmit={submitHeroSearch}>
               <Icon name="search" />
-              <input value={heroQuery} onChange={(event) => setHeroQuery(event.target.value)} placeholder="Cari laptop berdasarkan merek atau tipe..." aria-label="Cari laptop" />
+              <input value={heroQuery} onChange={(event) => setHeroQuery(event.target.value)} placeholder="Cari merek atau tipe laptop..." aria-label="Cari laptop" />
               <button type="submit">Jelajahi Katalog <Icon name="arrow" size={18} /></button>
             </form>
             <div className="hero-benefits">
