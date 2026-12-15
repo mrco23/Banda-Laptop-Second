@@ -10,6 +10,10 @@ export function UnitsProvider({ children }) {
   const [waNumber, setWaNumberState] = useState(DEFAULT_WA_NUMBER)
   const [admin, setAdmin] = useState(null)
   const [loading, setLoading] = useState(true)
+  // true selama token tersimpan masih dicek ke server, supaya halaman admin
+  // tidak keburu mengarahkan ke /login sebelum hasilnya keluar.
+  const [authChecking, setAuthChecking] = useState(() => Boolean(getAuthToken()))
+  const [authError, setAuthError] = useState('')
 
   const refreshData = useCallback(async () => {
     try {
@@ -28,17 +32,44 @@ export function UnitsProvider({ children }) {
     }
   }, [])
 
+  // Token hanya dihapus kalau server menolaknya (401/403). Kalau server tidak
+  // bisa dihubungi, token tetap disimpan dan admin bisa mencoba lagi.
+  const verifyToken = useCallback(() => {
+    if (!getAuthToken()) return Promise.resolve()
+    return api
+      .getMe()
+      .then((me) => {
+        setAdmin(me)
+        setAuthError('')
+      })
+      .catch((err) => {
+        if (err.status === 401 || err.status === 403) {
+          setAuthToken(null)
+        } else {
+          console.error('Gagal memeriksa sesi admin:', err)
+          setAuthError('Tidak dapat terhubung ke server.')
+        }
+      })
+      .finally(() => setAuthChecking(false))
+  }, [])
+
+  const retryAuth = useCallback(() => {
+    setAuthChecking(true)
+    setAuthError('')
+    refreshData()
+    verifyToken()
+  }, [refreshData, verifyToken])
+
   useEffect(() => {
     refreshData()
-    if (getAuthToken()) {
-      api.getMe().then(setAdmin).catch(() => setAuthToken(null))
-    }
-  }, [refreshData])
+    verifyToken()
+  }, [refreshData, verifyToken])
 
   const login = useCallback(async (email, password, rememberMe = true) => {
     const res = await api.login(email, password)
     setAuthToken(res.access_token, rememberMe)
     setAdmin(res.admin)
+    setAuthError('')
     return res.admin
   }, [])
 
@@ -103,6 +134,9 @@ export function UnitsProvider({ children }) {
       waNumber,
       admin,
       loading,
+      authChecking,
+      authError,
+      retryAuth,
       login,
       logout,
       toggleActive,
@@ -116,6 +150,9 @@ export function UnitsProvider({ children }) {
       waNumber,
       admin,
       loading,
+      authChecking,
+      authError,
+      retryAuth,
       login,
       logout,
       toggleActive,

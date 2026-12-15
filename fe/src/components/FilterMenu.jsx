@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 
-export default function FilterMenu({ label, value, options, onChange }) {
+export default function FilterMenu({ label, value, options, onChange, triggerLabel = value, className = '' }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
 
@@ -21,8 +21,8 @@ export default function FilterMenu({ label, value, options, onChange }) {
   }, [])
 
   return (
-    <div className={`filter-menu ${open ? 'open' : ''}`} ref={rootRef}>
-      <span className="filter-label">{label}</span>
+    <div className={`filter-menu ${className} ${open ? 'open' : ''}`} ref={rootRef}>
+      {label && <span className="filter-label">{label}</span>}
       <button
         className="filter-trigger"
         type="button"
@@ -30,7 +30,7 @@ export default function FilterMenu({ label, value, options, onChange }) {
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        <span>{value}</span>
+        <span>{triggerLabel}</span>
         <Icon name="chevron" size={16} />
       </button>
       {open && (
