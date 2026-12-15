@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 
-export default function FilterMenu({ label, value, options, onChange, triggerLabel = value }) {
+export default function FilterMenu({ label, value, options, onChange, triggerLabel = value, className = '' }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
 
@@ -21,7 +21,7 @@ export default function FilterMenu({ label, value, options, onChange, triggerLab
   }, [])
 
   return (
-    <div className={`filter-menu ${open ? 'open' : ''}`} ref={rootRef}>
+    <div className={`filter-menu ${className} ${open ? 'open' : ''}`} ref={rootRef}>
       {label && <span className="filter-label">{label}</span>}
       <button
         className="filter-trigger"
