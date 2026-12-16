@@ -32,6 +32,10 @@ const REPLIES = {
   fallbackMatched:
     'Berikut beberapa unit laptop yang sesuai dengan kata kunci Anda. ' +
     'Anda dapat melihat detail spesifikasi atau menghubungi admin melalui WhatsApp.',
+  candidateFallback: 'Berikut unit ready yang paling mendekati kriteria Anda:',
+  candidateFallbackEnd:
+    'Asisten AI sedang sibuk, jadi detailnya belum bisa saya jelaskan. ' +
+    'Silakan cek detail unit atau tanyakan langsung ke admin melalui WhatsApp.',
   fallbackEmpty:
     'Asisten AI sedang tidak dapat dihubungi. ' +
     'Silakan telusuri katalog atau hubungi admin melalui WhatsApp untuk rekomendasi unit.',
@@ -139,13 +143,21 @@ async function answerWithRag({ message, intent, riwayat }) {
   const products = await findCandidates(filter)
   const units = products.map(serializeUnit)
 
-  const result = await MlService.answer({
-    pertanyaan: message,
-    intent,
-    units: products.map(toMlUnit),
-    riwayat,
-    filter,
-  })
+  let result
+  try {
+    result = await MlService.answer({
+      pertanyaan: message,
+      intent,
+      units: products.map(toMlUnit),
+      riwayat,
+      filter,
+    })
+  } catch (err) {
+    if (!(err instanceof MlServiceError)) throw err
+    // Gemini busy / quota / timeout: the candidates are already known, so answer from them.
+    console.warn(`[chat] ${err.message}; memakai unit kandidat dari database.`)
+    return candidateFallback(products)
+  }
   if (result.perlu_cek) console.warn('[chat] jawaban ML perlu dicek:', result.catatan)
 
   const byCode = new Map(units.map((unit) => [unit.id_unit, unit]))
@@ -195,6 +207,22 @@ function templateReply(intent) {
   return { reply, recommended_units: [], perlu_penjual: perluPenjual }
 }
 
+// /answer failed after /extract found candidates: list them without Gemini.
+// Prices come straight from the database, so nothing is made up.
+function candidateFallback(products) {
+  const top = products.slice(0, MAX_CARDS)
+  if (!top.length) {
+    return { reply: REPLIES.fallbackEmpty, recommended_units: [], perlu_penjual: true, fallback: true }
+  }
+  const lines = top.map((p) => `- ${p.brand} ${p.name}: ${formatRupiah(p.price)}`)
+  return {
+    reply: `${REPLIES.candidateFallback}\n${lines.join('\n')}\n${REPLIES.candidateFallbackEnd}`,
+    recommended_units: top.map(serializeUnit),
+    perlu_penjual: true,
+    fallback: true,
+  }
+}
+
 async function keywordFallback(message) {
   const matched = (await keywordSearch(message)).slice(0, MAX_CARDS)
   return {
@@ -223,7 +251,8 @@ export async function handleChat(message, riwayat = []) {
     else if (LOOKUP_INTENTS.has(intent)) result = await lookupUnits(ctx)
     else result = templateReply(intent)
 
-    return { ...result, intent, fallback: false }
+    // A handler may set fallback: true itself (e.g. /answer failed, candidates listed instead).
+    return { intent, fallback: false, ...result }
   } catch (err) {
     if (!(err instanceof MlServiceError)) throw err
     console.warn(`[chat] ${err.message}; memakai pencarian kata kunci.`)
