@@ -23,7 +23,9 @@ tests {
 
   test("answers without recommending units", function () {
     expect(res.body.reply).to.be.a("string").and.not.be.empty;
-    if (res.body.fallback) {
+    // Keyword fallback (intent null) finds nothing for this text. A Gemini failure after
+    // /extract (intent kept) lists the closest ready units instead.
+    if (res.body.fallback && res.body.intent === null) {
       expect(res.body.recommended_units).to.deep.equal([]);
       expect(res.body.reply).to.include("Asisten AI sedang tidak dapat dihubungi");
     }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
-import { rupiah, waLink } from '../lib/format.js'
+import { rupiah, unitWaMessage, waLink } from '../lib/format.js'
 import { sendChat } from '../lib/chatApi.js'
 
 const QUICK_QUESTIONS = [
@@ -13,6 +13,13 @@ const QUICK_QUESTIONS = [
 ]
 
 const MAX_HISTORY = 6 // previous turns sent with each question
+
+// Opening messages for the WhatsApp links, so the seller knows where the buyer came from.
+const WA_MESSAGE_GENERAL = 'Halo Banda Laptop Second, saya mau tanya tentang laptop yang tersedia.'
+const WA_MESSAGE_FROM_CHAT = 'Halo Banda Laptop Second, saya mau tanya lebih lanjut setelah chat dengan asisten AI.'
+
+// The first recommended unit names the laptop; otherwise a general follow-up message.
+const sellerMessage = (msg) => (msg.units?.length ? unitWaMessage(msg.units[0]) : WA_MESSAGE_FROM_CHAT)
 
 function formatTime() {
   return new Date().toLocaleTimeString('id-ID', {
@@ -234,7 +241,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
             {!msg.typing && msg.needsSeller && (
               <a
                 className="chat-reveal"
-                href={waLink(waNumber)}
+                href={waLink(waNumber, sellerMessage(msg))}
                 target="_blank"
                 rel="noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', marginTop: '0.5rem', fontWeight: 600 }}
@@ -263,7 +270,7 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           <Icon name="send" size={18} />
         </button>
       </div>
-      <a className="chat-whatsapp" href={waLink(waNumber)} target="_blank" rel="noreferrer">
+      <a className="chat-whatsapp" href={waLink(waNumber, WA_MESSAGE_GENERAL)} target="_blank" rel="noreferrer">
         <Icon name="whatsapp" size={17} /> Hubungi Penjual via WhatsApp
       </a>
     </aside>

@@ -52,6 +52,9 @@ Errors use `{ "detail": "..." }`. Validation errors are `422` with `{ "detail": 
 `riwayat` (optional, `[{ peran: "pembeli" | "asisten", teks }]`, oldest first) gives context for follow-up questions;
 the last 6 turns are forwarded. If the ML service is unreachable, times out or returns an error (e.g. Gemini quota),
 the endpoint falls back to keyword search and returns `fallback: true`, `intent: null`.
+If only `/api/v1/answer` fails (e.g. Gemini busy, 503) after `/extract` found candidates, the reply lists the
+closest ready units from Supabase with their cards and `perlu_penjual: true`, returning `fallback: true` with the
+intent kept.
 
 ## Structure
 

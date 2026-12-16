@@ -30,8 +30,10 @@ tests {
     });
   });
 
+  // intent is null only in the keyword fallback (ML service unreachable). When only
+  // /answer (Gemini) fails, fallback is true but the intent from /predict is kept.
   test("intent is a string, or null in keyword fallback", function () {
-    if (res.body.fallback) expect(res.body.intent).to.equal(null);
+    if (res.body.intent === null) expect(res.body.fallback).to.equal(true);
     else expect(res.body.intent).to.be.a("string").and.not.be.empty;
   });
 }
