@@ -1,0 +1,85 @@
+id,pertanyaan,intent_rinci,intent_utama,sumber,teks_normal
+C0001,thinkpad t14 masih ready ga bg,cek_stok_unit,tanya_ketersediaan,dummy,thinkpad t angka masih ready tidak bang
+C0002,yg x13 yoga masih ada bang?,cek_stok_unit,tanya_ketersediaan,dummy,yang x angka yoga masih ada bang
+C0101,Ada ready laptop bekas asus tuf gaming bg?,cek_stok_merek_seri,tanya_ketersediaan,customer_asli,ada ready laptop bekas asus tuf gaming bang
+C0102,kak ada jual laptop HP?,cek_stok_merek_seri,tanya_ketersediaan,customer_asli,kak ada jual laptop hp
+C0103,Assalamu'alaikum bg lagi cari laptop victus 15 harga 9 jt ada ga bg?,cek_stok_merek_seri,tanya_ketersediaan,customer_asli,assalamualaikum bang lagi cari laptop victus angka harga angka jt ada tidak bang
+C0104,bangada thinkpad ?,cek_stok_merek_seri,tanya_ketersediaan,customer_asli,bangada thinkpad
+C0105,bang ada elitebook ga?,cek_stok_merek_seri,tanya_ketersediaan,dummy,bang ada elitebook tidak
+C0106,Laptop dell ada ngk bg?,cek_stok_merek_seri,tanya_ketersediaan,dummy,laptop dell ada ngk bang
+C0201,ini masih ready bg?,cek_stok_umum,tanya_ketersediaan,customer_asli,ini masih ready bang
+C0202,Masih ready laptop?,cek_stok_umum,tanya_ketersediaan,customer_asli,masih ready laptop
+C0203,Masih ada bg?,cek_stok_umum,tanya_ketersediaan,dummy,masih ada bang
+C0204,Ready ga kak laptop nya,cek_stok_umum,tanya_ketersediaan,dummy,ready tidak kak laptop nya
+C0205,assalamualaikum bang laptop yg di fb masih tersedia?,cek_stok_umum,tanya_ketersediaan,dummy,assalamualaikum bang laptop yang di fb masih tersedia
+C0206,Masih ada stok bg?,cek_stok_umum,tanya_ketersediaan,dummy,masih ada stok bang
+C0301,untuk thinkpad ada di seri apa aja bg? sama boleh spil ram dan processor nya bg🙏🏻,cek_daftar_seri,tanya_ketersediaan,customer_asli,untuk thinkpad ada di seri apa saja bang sama boleh spil ram dan processor nya bang
+C0401,thinkbook sama abg kena budget berapa,harga_unit,tanya_harga,customer_asli,thinkbook sama abg kena budget berapa
+C0402,brp harga nya kak,harga_unit,tanya_harga,dummy,berapa harga nya kak
+C0403,x13 yoga berapa bg?,harga_unit,tanya_harga,dummy,x angka yoga berapa bang
+C0404,kalo elitebook 845 harganya brapa,harga_unit,tanya_harga,dummy,kalau elitebook angka harganya brapa
+C0405,Hrga laptop nya brp bg?,harga_unit,tanya_harga,dummy,harga laptop nya berapa bang
+C0406,Harga dell latitude berapa bg?,harga_unit,tanya_harga,dummy,harga dell latitude berapa bang
+C0501,yg paling murah brp bang,harga_termurah,tanya_harga,dummy,yang paling murah berapa bang
+C0601,kisaran harga thinkpad berapa aja bg,kisaran_harga,tanya_harga,dummy,kisaran harga thinkpad berapa saja bang
+C0701,Brpa hrga pas ni Bg m,nego_harga,tanya_harga,customer_asli,berapa harga pas ini bang m
+C0702,45 gitu bg?,nego_harga,tanya_harga,customer_asli,angka gitu bang
+C0703,Bisa kurang ga bg harganya?,nego_harga,tanya_harga,dummy,bisa kurang tidak bang harganya
+C0704,harga pas berapa bang,nego_harga,tanya_harga,dummy,harga pas berapa bang
+C0705,nego dikit boleh ga bg?,nego_harga,tanya_harga,dummy,nego dikit boleh tidak bang
+C0706,harga nett berapa bang?,nego_harga,tanya_harga,dummy,harga nett berapa bang
+C0707,5jt bisa dapet ga bg yg ini?,nego_harga,tanya_harga,dummy,angka jt bisa dapet tidak bang yang ini
+C0708,ini 55 jt nego ga bang?,nego_harga,tanya_harga,dummy,ini angka jt nego tidak bang
+C0901,Boleh liat spek bg,spek_lengkap,tanya_spesifikasi,customer_asli,boleh lihat spesifikasi bang
+C0902,Tipe nya apa ya bg?,spek_lengkap,tanya_spesifikasi,dummy,tipe nya apa ya bang
+C0903,boleh minta spek yg elitebook 845 g8 kak,spek_lengkap,tanya_spesifikasi,dummy,boleh minta spesifikasi yang elitebook angka g angka kak
+C0904,Seri apa ini bg g berapa?,spek_lengkap,tanya_spesifikasi,dummy,seri apa ini bang g berapa
+C0905,Spek yg l13 yoga apa aja kak,spek_lengkap,tanya_spesifikasi,dummy,spesifikasi yang l angka yoga apa saja kak
+C1001,Itu ram brp bg,spek_ram,tanya_spesifikasi,customer_asli,itu ram berapa bang
+C1002,ram 16 ya bg ini?,spek_ram,tanya_spesifikasi,dummy,ram angka ya bang ini
+C1201,Pake hdd atau ssd bang?,spek_penyimpanan,tanya_spesifikasi,dummy,pake hdd atau ssd bang
+C1202,Brp gb penyimpanan nya bg,spek_penyimpanan,tanya_spesifikasi,dummy,berapa gb penyimpanan nya bang
+C1301,layar nya touchscreen ga bg?,spek_layar,tanya_spesifikasi,dummy,layar nya touchscreen tidak bang
+C1302,Resolusi layarnya full hd kan bang?,spek_layar,tanya_spesifikasi,dummy,resolusi layarnya full hd kan bang
+C1401,bg ini ada vga/grafis tersendiri ga?,spek_fitur_grafis_port,tanya_spesifikasi,dummy,bang ini ada vga grafis tersendiri tidak
+C1402,ada fingerprint ga bg?,spek_fitur_grafis_port,tanya_spesifikasi,dummy,ada fingerprint tidak bang
+C1601,batrenya masih tahan berapa lama bang,kondisi_baterai,tanya_kondisi,customer_asli,batrenya masih tahan berapa lama bang
+C1701,bg mau tanya untuk laptopnya apa aja kelengkapannya bang??,kelengkapan_paket,tanya_kondisi,customer_asli,bang mau tanya untuk laptopnya apa saja kelengkapannya bang
+C1702,Kelengkapan nya apa aja?,kelengkapan_paket,tanya_kondisi,customer_asli,kelengkapan nya apa saja
+C2101,badget 6-8 ready unit apa bang?,rekomendasi_budget,rekomendasi,customer_asli,budget angka angka ready unit apa bang
+C2102,55 ada bang,rekomendasi_budget,rekomendasi,customer_asli,angka ada bang
+C2103,Ada rekomendasi laptop 4 jutaan bg,rekomendasi_budget,rekomendasi,customer_asli,ada rekomendasi laptop angka jutaan bang
+C2104,ada laptop second budget 1jt an ngk kak?,rekomendasi_budget,rekomendasi,customer_asli,ada laptop second budget angka jt an ngk kak
+C2105,Mau cari laptop dell budget 5 jt,rekomendasi_budget,rekomendasi,dummy,mau cari laptop dell budget angka jt
+C2106,7 jt ke bawah ada rekomendasi yg ryzen ga bg?,rekomendasi_budget,rekomendasi,dummy,angka jt ke bawah ada rekomendasi yang ryzen tidak bang
+C2107,cari yg layar touchscreen budget 6 jt,rekomendasi_budget,rekomendasi,dummy,cari yang layar touchscreen budget angka jt
+C2108,5 jutaan yg ram 16 ada ga bg?,rekomendasi_budget,rekomendasi,dummy,angka jutaan yang ram angka ada tidak bang
+C2109,Budget 8 jt mau yang paling bagus bang,rekomendasi_budget,rekomendasi,dummy,budget angka jt mau yang paling bagus bang
+C2201,ada laptop business class second di bawah Rp4 juta keluaran sekitar 2020 ke atas? Saya pakai untuk kuliah riset banyak PDF/tab Office Zoom/Meet Canva menulis & editing ringan Prioritas saya baterai sehat/awet ringan bodi kokoh nyaman untuk dibawa dan dipakai lama Kalau ada touchscreen/360° lebih bagus Boleh ThinkPad L13/X13 Yoga Dell Latitude HP EliteBook atau yang setara Kalau ada mohon kirim tipe spek kondisi baterai harga & garansi ya Kak 🙏,rekomendasi_kuliah,rekomendasi,customer_asli,ada laptop business class second di bawah rp angka juta keluaran sekitar angka ke atas saya pakai untuk kuliah riset banyak pdf tab office zoom meet canva menulis editing ringan prioritas saya baterai sehat awet ringan bodi kokoh nyaman untuk dibawa dan dipakai lama kalau ada touchscreen angka lebih bagus boleh thinkpad l angka x angka yoga dell latitude hp elitebook atau yang setara kalau ada mohon kirim tipe spesifikasi kondisi baterai harga garansi ya kak
+C2202,Tolong rekomendasi laptop yg bagus untuk anak kuliah Dana 5jt an Baru dan second Trims,rekomendasi_kuliah,rekomendasi,customer_asli,tolong rekomendasi laptop yang bagus untuk anak kuliah dana angka jt an baru dan second trims
+C2203,Rekomen laptop buat anak kuliah DKV bang,rekomendasi_kuliah,rekomendasi,dummy,rekomendasi laptop untuk anak kuliah dkv bang
+C2301,laptop hp yg bagus buat kerja apa ya bang,rekomendasi_kerja,rekomendasi,dummy,laptop hp yang bagus untuk kerja apa ya bang
+C2302,yang bagus buat akuntansi pake excel apa bg,rekomendasi_kerja,rekomendasi,dummy,yang bagus untuk akuntansi pake excel apa bang
+C2303,Ada saran laptop buat guru yg simpel aja bang,rekomendasi_kerja,rekomendasi,dummy,ada saran laptop untuk guru yang simpel saja bang
+C2401,Bg leptop yang bisa ngedesain spek berapa baru bisa,rekomendasi_desain_editing,rekomendasi,customer_asli,bang laptop yang bisa desain spesifikasi berapa baru bisa
+C2402,Rekomendasi laptop buat editing video sma progremmer bg dengan spek lumanyan lah  bisa di pkek jangka Panjang,rekomendasi_desain_editing,rekomendasi,customer_asli,rekomendasi laptop untuk editing video sma programmer bang dengan spesifikasi lumanyan lah bisa di pkek jangka panjang
+C2403,bang saran dong laptop buat online shop sama editing foto,rekomendasi_desain_editing,rekomendasi,dummy,bang saran dong laptop untuk online shop sama editing foto
+C2501,laptop buat ngoding python sama web budget 55 jt,rekomendasi_programming,rekomendasi,dummy,laptop untuk ngoding python sama web budget angka jt
+C2601,pengen laptop tahan banting buat dibawa ke lapangan bang,rekomendasi_umum,rekomendasi,dummy,pengen laptop tahan banting untuk dibawa ke lapangan bang
+C2701,Posisi daerah mana?,lokasi_toko,info_toko,customer_asli,posisi daerah mana
+C2702,lok toko dimana bang?,lokasi_toko,info_toko,customer_asli,lokasi toko dimana bang
+C2703,Alamat nya dimana bg?,lokasi_toko,info_toko,dummy,alamat nya dimana bang
+C2704,ini orang banda aceh ya bg?,lokasi_toko,info_toko,dummy,ini orang banda aceh ya bang
+C2705,Daerah mana bg?,lokasi_toko,info_toko,dummy,daerah mana bang
+C2801,bisa cod di banda aceh ga bg?,cod_ketemuan,info_toko,dummy,bisa cod di banda aceh tidak bang
+C2802,bisa cod di warkop dekat unsyiah ga bg?,cod_ketemuan,info_toko,dummy,bisa cod di warkop dekat unsyiah tidak bang
+C3101,Hari minggu buka ga bang?,jam_operasional,info_toko,dummy,hari minggu buka tidak bang
+C3501,assalammualaikum,sapaan_salam,sapaan,customer_asli,assalamualaikum
+C3601,halo bang,sapaan_umum,sapaan,dummy,halo bang
+C3602,p bang,sapaan_umum,sapaan,dummy,p bang
+C3603,pagi bg,sapaan_umum,sapaan,dummy,pagi bang
+C3604,Selamat siang kak,sapaan_umum,sapaan,dummy,selamat siang kak
+C3605,hai kak mau tanya,sapaan_umum,sapaan,dummy,hai kak mau tanya
+C3606,permisi bang,sapaan_umum,sapaan,dummy,permisi bang
+C3607,Salam kenal bg,sapaan_umum,sapaan,dummy,salam kenal bang
+C3608,min,sapaan_umum,sapaan,dummy,admin
