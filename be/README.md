@@ -46,7 +46,7 @@ Errors use `{ "detail": "..." }`. Validation errors are `422` with `{ "detail": 
 2. `rekomendasi`, `tanya_spesifikasi`, `tanya_kondisi` go through RAG: `/api/v1/extract` turns the question into
    criteria (budget, brand, RAM, ...), Express queries ready units in Supabase (relaxing criteria when nothing
    matches), then `/api/v1/answer` (Gemini) writes the reply and picks `unit_ids` for the product cards.
-3. `tanya_harga`, `tanya_ketersediaan` use keyword search on units, and RAG when nothing matches.
+3. `tanya_harga`, `tanya_ketersediaan` use keyword search on all active units (sold ones included). If the best matches are ready they are listed; if they are all sold the reply says so and offers similar ready units. RAG answers instead when nothing matches or some words of the message match no unit (e.g. "baterai Latitude 5320 masih awet?").
 4. Other intents (`sapaan`, `info_toko`, `minta_kontak_penjual`, `di_luar_konteks`, ...) get a fixed reply.
 
 `riwayat` (optional, `[{ peran: "pembeli" | "asisten", teks }]`, oldest first) gives context for follow-up questions;
