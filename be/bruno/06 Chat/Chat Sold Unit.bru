@@ -1,0 +1,35 @@
+meta {
+  name: Chat Sold Unit
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "ThinkPad T480 masih ada?"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("only ready units are offered", function () {
+    expect(res.body.recommended_units.length).to.be.at.most(3);
+    res.body.recommended_units.forEach((u) => expect(u.status_stok).to.equal("ready"));
+  });
+
+  // Current data: every ThinkPad T480 is sold. A stock / price lookup must say so instead of
+  // listing other units as if they were the one asked about.
+  test("lookup says the unit is sold", function () {
+    const lookup = ["tanya_ketersediaan", "tanya_harga"].includes(res.body.intent);
+    if (lookup && !res.body.fallback) expect(res.body.reply).to.match(/terjual/i);
+  });
+}
