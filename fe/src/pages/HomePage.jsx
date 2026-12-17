@@ -172,7 +172,7 @@ export default function HomePage() {
 
 Kami melayani COD untuk area Banda Aceh dan Aceh Besar agar transaksi bisa dilakukan secara langsung dan lebih meyakinkan, kami juga  mendukung pengiriman ke luar kota via delivery.</p>
         <div className="about-stats">
-          <span><strong>{publicUnits.length}+</strong>Unit telah ditawarkan</span>
+          <span><strong>{publicUnits.length}</strong>Unit telah ditawarkan</span>
           <span><strong>{brands.length}</strong>Merek tepercaya</span>
           <span><strong>AI</strong>Asisten personal</span>
         </div>
