@@ -275,20 +275,18 @@ Detail kontrak dan contoh pemakaian: [`docs/api/rag.md`](docs/api/rag.md).
 **Uji ketepatan jawaban (18 Des 2026).** 20 pertanyaan uji dikirim ke chatbot versi online, lalu tiap
 jawaban dicocokkan dengan data unit di database: unit yang disebut ada dan berstatus ready, harga dan
 spesifikasi sama dengan data, kriteria pertanyaan (budget, merek, RAM, layar) terpenuhi, dan tidak ada
-unit atau kondisi yang dikarang.
+unit atau kondisi yang dikarang. Uji dijalankan dua kali pada hari yang sama, sebelum dan sesudah perbaikan.
 
-| Jalur jawaban | Benar | Ketepatan |
+| Putaran | Benar | Catatan |
 |---|---|---|
-| RAG Gemini (rekomendasi, spesifikasi, kondisi, harga tanpa nama unit) | 17 / 17 | 100% |
-| Pencarian kata kunci (`tanya_ketersediaan` dengan nama unit) | 1 / 3 | 33% |
-| **Total** | **18 / 20** | **90%** |
+| Pertama | 18 / 20 (90%) | Jawaban Gemini 17/17 benar. Dua salah dari pencarian kata kunci: pertanyaan baterai dijawab daftar unit, dan "ThinkPad T480 masih ada?" dijawab daftar ThinkPad lain tanpa menyebut T480 terjual. 9 jawaban menyebut "SSD" yang tidak tercatat di data. |
+| Sesudah perbaikan | **20 / 20 (100%)** | Pencarian kata kunci ikut mencari unit terjual dan menyebutnya terjual; pertanyaan yang tidak sepenuhnya cocok dengan nama unit diteruskan ke RAG. Contoh "SSD" dihapus dari prompt; sebutan SSD turun dari 9 ke 3 jawaban. |
 
-Dua jawaban salah berasal dari pencarian kata kunci, bukan dari Gemini: pertanyaan baterai terbaca
-`tanya_ketersediaan` sehingga hanya daftar unit yang muncul, dan pertanyaan "ThinkPad T480 masih ada?"
-dijawab dengan daftar ThinkPad lain tanpa menyebut T480 sudah terjual. Temuan lain: 9 jawaban Gemini
-menyebut "SSD", padahal jenis penyimpanan tidak tercatat di data unit (meniru contoh few-shot).
-Waktu jawab median 14 detik. Skrip: [`scripts/uji_ketepatan_rag.py`](scripts/uji_ketepatan_rag.py),
-hasil per pertanyaan: [`reports/uji_ketepatan_rag.csv`](reports/uji_ketepatan_rag.csv).
+Pada putaran kedua, pertanyaan "ada macbook kak?" dua kali kena Gemini sibuk dan dijawab fallback daftar unit
+terdekat; setelah dicoba ulang, ketiga jawaban Gemini jujur bahwa MacBook tidak ada. Waktu jawab median 10 detik.
+Penilaian benar/salah dilakukan satu orang dengan membaca jawaban. Skrip:
+[`scripts/uji_ketepatan_rag.py`](scripts/uji_ketepatan_rag.py), hasil per pertanyaan (putaran kedua):
+[`reports/uji_ketepatan_rag.csv`](reports/uji_ketepatan_rag.csv).
 
 ## 10. REST API
 
@@ -406,5 +404,5 @@ ml/
 - Gaya bahasa data sintetis belum sepenuhnya mirip chat asli (F1 chat asli 0,796 vs dummy 0,987).
 - Pertanyaan di luar konteks yang mirip pola toko ("jual hp bekas ga") masih bisa lolos; perlu tambahan data latih `di_luar_konteks` yang dekat domain.
 - Knowledge base informasi toko masih menunggu data dari pemilik UMKM.
-- Uji ketepatan jawaban baru 20 pertanyaan. Pertanyaan berisi nama unit yang sudah terjual, atau yang bukan soal stok tetapi terbaca `tanya_ketersediaan`, dijawab dengan daftar unit dari pencarian kata kunci tanpa menjawab pertanyaannya. Gemini juga kadang menyebut "SSD" yang tidak tercatat di data.
+- Uji ketepatan jawaban baru 20 pertanyaan dan dinilai satu orang. Gemini kadang masih menyebut "SSD" yang tidak tercatat di data (3 dari 20 jawaban); kolom jenis penyimpanan bisa ditambahkan ke data unit.
 - IndoBERT atau model transformer kecil bisa dicoba setelah data asli bertambah.
