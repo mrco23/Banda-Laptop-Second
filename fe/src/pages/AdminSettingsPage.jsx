@@ -4,13 +4,10 @@ import Icon from '../components/Icon.jsx'
 import { useUnits } from '../store/UnitsContext.jsx'
 import { waLink } from '../lib/format.js'
 
-// Sama dengan aturan backend (be/src/lib/schemas.js): 62 + 8–13 digit.
 const WA_PATTERN = /^62\d{8,13}$/
 const LOCAL_MIN = 8
 const LOCAL_MAX = 13
 
-// Input hanya menyimpan bagian setelah +62. Nomor yang ditempel dalam format
-// 0812…, 62812… atau +62 812-… dirapikan otomatis.
 function toLocalPart(raw) {
   let digits = raw.replace(/\D/g, '')
   if (digits.startsWith('62') && digits.length >= 10) digits = digits.slice(2)
@@ -20,7 +17,6 @@ function toLocalPart(raw) {
 
 const localOf = (number) => (number?.startsWith('62') ? number.slice(2) : number ?? '')
 
-// 81234567890 -> "812-3456-7890"
 const groupLocal = (local) =>
   [local.slice(0, 3), local.slice(3, 7), local.slice(7)].filter(Boolean).join('-')
 

@@ -12,7 +12,7 @@ const QUICK_QUESTIONS = [
   'Tanya spesifikasi produk',
 ]
 
-const MAX_HISTORY = 6 // previous turns sent with each question
+const MAX_HISTORY = 6  
 
 function formatTime() {
   return new Date().toLocaleTimeString('id-ID', {
@@ -21,14 +21,13 @@ function formatTime() {
   })
 }
 
-const TYPE_INTERVAL = 18 // ms per tick
-const TYPE_MAX_TICKS = 90 // long replies finish in ~1.6s
+const TYPE_INTERVAL = 18 
+const TYPE_MAX_TICKS = 90 
 
 function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-// Reveals the reply a few characters at a time, then calls onDone.
 function TypewriterText({ text, onDone, onProgress }) {
   const [count, setCount] = useState(0)
 
@@ -64,7 +63,6 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
   const [dimensions, setDimensions] = useState(null)
   const bodyRef = useRef(null)
 
-  // Keep the newest message in view: new bubbles, the typing dots and each typewriter tick.
   const scrollToBottom = () => {
     const body = bodyRef.current
     if (body) body.scrollTop = body.scrollHeight
@@ -78,7 +76,6 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
     const text = (typeof overrideText === 'string' ? overrideText : message).trim()
     if (!text || sending) return
 
-    // Last few turns give the assistant context for follow-ups ("yang lebih murah ada?").
     const riwayat = messages
       .filter((m) => m.text && !m.error)
       .slice(-MAX_HISTORY)

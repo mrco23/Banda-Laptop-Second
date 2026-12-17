@@ -8,7 +8,6 @@ export const AdminRepository = {
   findById: async (id) =>
     unwrap(await supabase.from(TABLE).select(PUBLIC_COLUMNS).eq('id', id).maybeSingle()),
 
-  // Includes password_hash: only for login.
   findByEmailWithPassword: async (email) =>
     unwrap(
       await supabase

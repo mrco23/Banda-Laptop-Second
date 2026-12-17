@@ -2,13 +2,9 @@ import { serializeUnit } from '../lib/serializers.js'
 import { ProductRepository } from '../repositories/productRepository.js'
 import { MlService, MlServiceError } from './mlService.js'
 
-// Chatbot pipeline: intent (FastAPI /predict) -> per-intent handling.
-// Unit questions go through RAG: /extract -> query units in Supabase -> /answer (Gemini).
-// If the ML service is down, times out or runs out of quota, falls back to keyword search.
-
-const MAX_CARDS = 3 // product cards shown under a reply
-const MAX_ML_UNITS = 50 // /answer accepts at most 50 candidate units
-const MAX_HISTORY = 6 // last chat turns sent to the ML service
+const MAX_CARDS = 3 
+const MAX_ML_UNITS = 50 
+const MAX_HISTORY = 6 
 
 const RAG_INTENTS = new Set(['rekomendasi', 'tanya_spesifikasi', 'tanya_kondisi'])
 const LOOKUP_INTENTS = new Set(['tanya_harga', 'tanya_ketersediaan'])
@@ -37,7 +33,6 @@ const REPLIES = {
     'Silakan telusuri katalog atau hubungi admin melalui WhatsApp untuk rekomendasi unit.',
 }
 
-// Used to phrase a clarifying question when the classifier is unsure.
 const INTENT_LABELS = {
   tanya_harga: 'menanyakan harga unit',
   tanya_ketersediaan: 'menanyakan ketersediaan unit',
@@ -48,7 +43,6 @@ const INTENT_LABELS = {
   minta_kontak_penjual: 'menghubungi penjual',
 }
 
-// Words too common to identify a unit in keyword search.
 const STOPWORDS = new Set([
   'ada', 'apa', 'aja', 'saja', 'yang', 'kak', 'gan', 'bang', 'min', 'mas', 'mbak', 'brp', 'berapa',
   'harga', 'harganya', 'laptop', 'unit', 'masih', 'ready', 'stok', 'dong', 'nih', 'itu', 'ini',
@@ -57,8 +51,6 @@ const STOPWORDS = new Set([
 
 const formatRupiah = (value) => `Rp${Math.trunc(Number(value)).toLocaleString('id-ID')}`
 const toNumber = (value) => Number.parseFloat(value)
-
-// ---------- Keyword search (fallback and price / availability lookups) ----------
 
 function keywordsOf(message) {
   return message
@@ -80,20 +72,16 @@ async function keywordSearch(message) {
     .map(({ unit }) => unit)
 }
 
-// ---------- RAG: /extract -> Supabase -> /answer ----------
-
 function matchesSpecs(product, filter) {
   const ram = toNumber(product.ram)
   const storage = toNumber(product.storage)
   const screen = toNumber(product.screen_size)
-  // Unparseable values are kept rather than silently excluded.
   if (filter.ram_min_gb && ram < filter.ram_min_gb) return false
   if (filter.storage_min_gb && storage < filter.storage_min_gb) return false
   if (filter.ukuran_layar_inci && Math.abs(screen - filter.ukuran_layar_inci) > 0.6) return false
   return true
 }
 
-// Strictest query first, then drops criteria one group at a time until something matches.
 async function findCandidates(filter) {
   const budget = { budgetMin: filter.budget_min, budgetMax: filter.budget_max }
   const brands = filter.merek ?? []
@@ -101,7 +89,7 @@ async function findCandidates(filter) {
     { ...budget, brands, keyword: filter.tipe, specs: true },
     { ...budget, brands },
     { ...budget },
-    { brands }, // budget too low / high: still show the brand the buyer asked for
+    { brands }, 
     {},
   ]
   for (const { specs, ...criteria } of levels) {
@@ -112,7 +100,6 @@ async function findCandidates(filter) {
   return []
 }
 
-// DB product -> the Unit shape /answer expects. The id is the public unit code (LP001).
 function toMlUnit(product) {
   const unit = serializeUnit(product)
   const spesifikasi = {
@@ -157,11 +144,8 @@ async function answerWithRag({ message, intent, riwayat }) {
   return { reply: result.jawaban, recommended_units: recommended, perlu_penjual: result.perlu_penjual }
 }
 
-// ---------- Per-intent handlers ----------
-
 async function lookupUnits({ message, intent, riwayat }) {
   const matched = (await keywordSearch(message)).slice(0, MAX_CARDS)
-  // Nothing named explicitly (e.g. "ada yang 5 jutaan?"): let RAG work out the criteria.
   if (!matched.length) return answerWithRag({ message, intent, riwayat })
 
   const lines = matched.map((p) => `- ${p.brand} ${p.name}: ${formatRupiah(p.price)} (ready)`)
@@ -204,10 +188,6 @@ async function keywordFallback(message) {
   }
 }
 
-// ---------- Entry point ----------
-
-// riwayat: [{ peran: 'pembeli' | 'asisten', teks }], oldest first.
-// Returns { reply, recommended_units, intent, perlu_penjual, fallback }.
 export async function handleChat(message, riwayat = []) {
   const text = message.trim()
   const history = riwayat.slice(-MAX_HISTORY)

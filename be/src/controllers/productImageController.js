@@ -4,7 +4,6 @@ import { ProductImageRepository } from '../repositories/productImageRepository.j
 import { assertValidImage, deleteProductImages, uploadProductImage } from '../services/storageService.js'
 import { getProductOr404 } from './productController.js'
 
-// POST /api/v1/products/:unitCode/images (multipart, field "files")
 export async function uploadImages(req, res) {
   const files = req.files || []
   if (files.length === 0) {
@@ -12,7 +11,7 @@ export async function uploadImages(req, res) {
       detail: [{ type: 'missing', loc: ['body', 'files'], msg: 'Field required' }],
     })
   }
-  files.forEach(assertValidImage) // reject the whole batch before uploading anything
+  files.forEach(assertValidImage) 
 
   const product = await getProductOr404(req.params.unitCode)
   const hasPrimary = product.product_images.some((img) => img.is_primary)
@@ -36,12 +35,11 @@ export async function uploadImages(req, res) {
     const inserted = await ProductImageRepository.createMany(rows)
     res.status(201).json(inserted.map(serializeImage))
   } catch (err) {
-    await deleteProductImages(uploadedPaths) // roll back files already in storage
+    await deleteProductImages(uploadedPaths) 
     throw err
   }
 }
 
-// PUT /api/v1/products/:unitCode/images/reorder  { image_ids: [...] }
 export async function reorderImages(req, res) {
   const product = await getProductOr404(req.params.unitCode)
   const { image_ids: imageIds } = req.validated.body
@@ -56,7 +54,6 @@ export async function reorderImages(req, res) {
   res.json(serializeUnit(await getProductOr404(product.unit_code)))
 }
 
-// DELETE /api/v1/products/:unitCode/images/:imageId
 export async function deleteImage(req, res) {
   const product = await getProductOr404(req.params.unitCode)
   const imageId = Number(req.params.imageId)
@@ -71,7 +68,6 @@ export async function deleteImage(req, res) {
 
   await ProductImageRepository.delete(target.id)
 
-  // If the primary photo was removed, promote the next one by sort order.
   if (target.is_primary) {
     const next = await ProductImageRepository.findFirstByProductId(product.id)
     if (next) await ProductImageRepository.setPrimary(next.id)

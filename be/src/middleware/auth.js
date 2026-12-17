@@ -3,7 +3,6 @@ import { config } from '../config/env.js'
 import { HttpError } from '../lib/httpError.js'
 import { AdminRepository } from '../repositories/adminRepository.js'
 
-// Requires "Authorization: Bearer <token>"; sets req.admin.
 export async function requireAdmin(req, res, next) {
   const [scheme, token] = (req.get('authorization') || '').split(' ')
   if (scheme?.toLowerCase() !== 'bearer' || !token) {

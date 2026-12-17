@@ -20,20 +20,17 @@ const PRICE_SORTS = {
   'Harga tertinggi ke terendah': (a, b) => b.harga_jual - a.harga_jual,
 }
 
-// Nilai di URL (?q=&status=&harga=) supaya pencarian tetap ada setelah edit unit.
 const STATUS_PARAM = { Ready: 'ready', Terjual: 'terjual', Nonaktif: 'nonaktif' }
 const SORT_PARAM = { 'Harga terendah ke tertinggi': 'naik', 'Harga tertinggi ke terendah': 'turun' }
 const PAGE_SIZES = [10, 20, 50]
 const DEFAULT_PAGE_SIZE = 20
 
-// Pagination menampilkan maksimal 3 nomor, halaman aktif di tengah bila bisa.
 const VISIBLE_PAGES = 3
 function visiblePages(current, total) {
   const start = Math.min(Math.max(1, current - 1), Math.max(1, total - VISIBLE_PAGES + 1))
   return Array.from({ length: Math.min(VISIBLE_PAGES, total) }, (_, i) => start + i)
 }
 
-// Stagger baris tabel: halus dan singkat, jeda maksimal sampai baris ke-10.
 const STAGGER_STEP_MS = 22
 const STAGGER_MAX_ROWS = 10
 const ROW_ENTER = [
@@ -44,7 +41,6 @@ const ROW_ENTER = [
 const fromParam = (map, value, fallback) =>
   Object.keys(map).find((key) => map[key] === value) ?? fallback
 
-// Semua kata harus muncul, urutan bebas: "t480 lenovo" cocok dengan "Lenovo ThinkPad T480".
 const matchesWords = (unit, words) => {
   const text = `${unitName(unit)} ${unit.prosesor} ${unit.id_unit}`.toLowerCase()
   return words.every((word) => text.includes(word))
@@ -112,7 +108,6 @@ useEffect(() => {
   const sizeParam = Number(params.get('baris'))
   const pageSize = PAGE_SIZES.includes(sizeParam) ? sizeParam : DEFAULT_PAGE_SIZE
   const requestedPage = Math.max(1, Number.parseInt(params.get('hal'), 10) || 1)
-  // Halaman form kembali ke daftar dengan pencarian & filter yang sama.
   const backState = { from: location.pathname + location.search }
 
   const updateParams = (changes) => {
@@ -128,7 +123,6 @@ useEffect(() => {
       { replace: true },
     )
   }
-  // Mengubah pencarian, filter, urutan, atau jumlah baris selalu kembali ke halaman 1.
   const setQuery = (value) => {
     setQueryState(value)
     updateParams({ q: value, hal: '' })
@@ -160,15 +154,11 @@ useEffect(() => {
   }, [units, query, filter, priceSort])
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
-  // Halaman di URL bisa melebihi jumlah halaman (mis. setelah unit dinonaktifkan).
   const page = Math.min(requestedPage, totalPages)
   const firstIndex = (page - 1) * pageSize
   const pageRows = rows.slice(firstIndex, firstIndex + pageSize)
   const lastIndex = firstIndex + pageRows.length
 
-  // Baris muncul bergantian saat data pertama tampil, saat halaman / jumlah baris
-  // berubah, dan saat filter status atau urutan harga diganti. Mengetik di
-  // pencarian atau mengubah status satu unit sengaja tidak memicu animasi.
   useLayoutEffect(() => {
     const tbody = tbodyRef.current
     if (loading || !tbody) return undefined
@@ -184,7 +174,6 @@ useEffect(() => {
     return () => animations.forEach((animation) => animation.cancel())
   }, [loading, page, pageSize, filter, priceSort])
 
-  // Pindah halaman lewat tombol pagination: gulir ke atas tabel.
   useEffect(() => {
     if (skipScroll.current) return
     skipScroll.current = true

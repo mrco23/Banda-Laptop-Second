@@ -81,7 +81,6 @@ export default function HomePage() {
 
   return (
     <main>
-      {/* No data-reveal here: the hero runs its own staged entrance (see "Hero" in index.css). */}
       <section className="hero" id="beranda">
         <div className="hero-glow" />
         <div className="hero-content">
@@ -143,7 +142,6 @@ export default function HomePage() {
               {Array.from({ length: SKELETON_COUNT }, (_, i) => <ProductCardSkeleton key={i} />)}
             </>
           ) : (
-            // Each "load more" batch staggers from the start again.
             filtered.slice(0, limit).map((unit, i) => <ProductCard key={unit.id_unit} unit={unit} index={i % PAGE_SIZE} />)
           )}
         </div>

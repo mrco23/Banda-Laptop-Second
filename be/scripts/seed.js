@@ -1,5 +1,3 @@
-// Seeds the first admin, the default store settings, and products from fe/src/data/units.json.
-// Run: npm run seed  (safe to run repeatedly: existing rows are skipped)
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -1,23 +1,18 @@
 import Joi from 'joi'
 
-// Joi converts numeric strings like "16" to numbers by default (convert: true),
-// matching the lax behaviour of the old FastAPI/Pydantic backend.
 const posInt = Joi.number().integer().positive()
 const posNumber = Joi.number().positive()
 
-// Optional text that may also be sent as null or "" (e.g. empty form fields).
 const optionalText = (max) => {
   const schema = max ? Joi.string().max(max) : Joi.string()
   return schema.allow('', null)
 }
 
-// ---------- Auth ----------
 export const adminLoginSchema = Joi.object({
   email: Joi.string().email({ tlds: { allow: false } }).required(),
   password: Joi.string().min(6).required(),
 })
 
-// ---------- Products ----------
 export const unitCreateSchema = Joi.object({
   id_unit: optionalText(20),
   merek: Joi.string().max(100).required(),
@@ -33,7 +28,6 @@ export const unitCreateSchema = Joi.object({
   kondisi_ringkas: optionalText(),
 })
 
-// Every field optional; only fields actually sent are updated.
 export const unitUpdateSchema = Joi.object({
   merek: Joi.string().max(100).allow(null),
   tipe: Joi.string().max(255).allow(null),
@@ -63,7 +57,6 @@ export const listProductsQuerySchema = Joi.object({
     .default(false),
 })
 
-// ---------- Store settings ----------
 export const storeSettingUpdateSchema = Joi.object({
   wa_number: Joi.string()
     .pattern(/^62\d{8,13}$/)
@@ -71,7 +64,6 @@ export const storeSettingUpdateSchema = Joi.object({
     .messages({ 'string.pattern.base': 'wa_number harus diawali 62 dan berisi 10-15 digit' }),
 })
 
-// ---------- Chat ----------
 export const chatTurnSchema = Joi.object({
   peran: Joi.string().valid('pembeli', 'asisten').required(),
   teks: Joi.string().trim().max(2000).required(),
@@ -79,6 +71,5 @@ export const chatTurnSchema = Joi.object({
 
 export const chatRequestSchema = Joi.object({
   message: Joi.string().trim().max(1000).required(),
-  // Previous turns, oldest first; only the last few are forwarded to the ML service.
   riwayat: Joi.array().items(chatTurnSchema).max(20).default([]),
 })

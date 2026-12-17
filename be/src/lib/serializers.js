@@ -1,5 +1,3 @@
-// Maps DB rows to the response shapes the frontend expects.
-
 const toInt = (value) => Math.trunc(Number(value))
 
 export function serializeImage(img) {

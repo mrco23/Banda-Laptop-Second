@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase.js'
 import { HttpError } from '../lib/httpError.js'
 
 export const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
-export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
+export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024 
 
 const bucket = () => supabase.storage.from(config.supabaseBucket)
 
@@ -18,7 +18,6 @@ export function assertValidImage(file) {
   }
 }
 
-// Uploads a multer memory file; returns { publicUrl, storagePath }.
 export async function uploadProductImage(file, unitCode) {
   assertValidImage(file)
 
@@ -36,7 +35,6 @@ export async function uploadProductImage(file, unitCode) {
   return { publicUrl: data.publicUrl, storagePath }
 }
 
-// Best effort: a missing storage file must not block DB cleanup.
 export async function deleteProductImages(storagePaths) {
   if (!storagePaths.length) return
   try {

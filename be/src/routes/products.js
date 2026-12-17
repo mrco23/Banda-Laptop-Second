@@ -18,16 +18,13 @@ const upload = multer({
   limits: { fileSize: MAX_FILE_SIZE_BYTES, files: 20 },
 })
 
-// Public catalog
 router.get('/', validate(listProductsQuerySchema, 'query'), productController.listProducts)
 router.get('/:unitCode', productController.getProduct)
 
-// Admin CRUD
 router.post('/', requireAdmin, validate(unitCreateSchema), productController.createProduct)
 router.put('/:unitCode', requireAdmin, validate(unitUpdateSchema), productController.updateProduct)
 router.delete('/:unitCode', requireAdmin, productController.deleteProduct)
 
-// Admin product images
 router.post('/:unitCode/images', requireAdmin, upload.array('files'), productImageController.uploadImages)
 router.put(
   '/:unitCode/images/reorder',

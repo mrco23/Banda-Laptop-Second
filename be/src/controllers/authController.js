@@ -3,7 +3,7 @@ import { serializeAdmin } from '../lib/serializers.js'
 import { AdminRepository } from '../repositories/adminRepository.js'
 import { createAccessToken, verifyPassword } from '../services/authService.js'
 
-// POST /api/v1/auth/login
+
 export async function login(req, res) {
   const { email, password } = req.validated.body
 
@@ -19,7 +19,6 @@ export async function login(req, res) {
   })
 }
 
-// GET /api/v1/auth/me
 export function getMe(req, res) {
   res.json(serializeAdmin(req.admin))
 }

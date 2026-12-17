@@ -5,14 +5,12 @@ import UnitImage from './UnitImage.jsx'
 import { unitPhotoTransitionName, unitTitleTransitionName } from '../lib/transitionNames.js'
 import { isReady, rupiah, statusLabel, unitName, unitSpecs } from '../lib/format.js'
 
-// `index` staggers the entrance animation (see .product-grid > .product-card in index.css).
 export default function ProductCard({ unit, index = 0 }) {
   const ready = isReady(unit)
   const specs = unitSpecs(unit)
 
   return (
     <article className={`product-card ${ready ? '' : 'is-sold'}`} style={{ '--i': index }}>
-      {/* Shared element: morphs into the photo frame on /unit/:id (see UnitDetailPage). */}
       <ViewTransition name={unitPhotoTransitionName(unit.id_unit)} share="unit-photo">
         <div className="product-image-wrap">
           <UnitImage unit={unit} className="product-image" />
@@ -46,7 +44,6 @@ export default function ProductCard({ unit, index = 0 }) {
   )
 }
 
-// Placeholder with the same layout as ProductCard, shown while the catalog loads.
 export function ProductCardSkeleton() {
   return (
     <article className="product-card skeleton-card" aria-hidden="true">

@@ -1,8 +1,6 @@
-// Validates req.body / req.query with a Joi schema.
-// On failure responds 422 with a FastAPI-style { detail: [...] } list.
 const JOI_OPTIONS = {
-  abortEarly: false, // report every invalid field, not just the first
-  stripUnknown: true, // drop fields the schema does not know about
+  abortEarly: false, 
+  stripUnknown: true, 
   errors: { wrap: { label: false } },
 }
 
@@ -18,7 +16,6 @@ export function validate(schema, source = 'body') {
         })),
       })
     }
-    // req.query is a read-only getter in Express 5, so keep parsed data separately.
     req.validated = { ...(req.validated || {}), [source]: value }
     next()
   }
