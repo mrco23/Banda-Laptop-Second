@@ -198,7 +198,7 @@ useEffect(() => {
         }
       />
 
-      <section className="admin-table-card" ref={tableRef}>
+      <section className="admin-table-card products-card" ref={tableRef}>
         <div className="admin-table-head">
           <div>
             <h3>Daftar Unit Laptop</h3>
@@ -296,7 +296,7 @@ useEffect(() => {
                 Array.from({ length: pageSize > 10 ? 10 : pageSize }, (_, i) => (
                   <tr key={`skeleton-${i}`} className="skeleton-row" aria-hidden="true">
                     <td className="col-no"><span className="skeleton sk-no" /></td>
-                    <td>
+                    <td className="col-unit">
                       <div className="table-product">
                         <span className="skeleton sk-thumb" />
                         <span className="sk-lines">
@@ -305,12 +305,12 @@ useEffect(() => {
                         </span>
                       </div>
                     </td>
-                    <td><span className="skeleton sk-short" /></td>
-                    <td><span className="skeleton sk-price" /></td>
-                    <td><span className="skeleton sk-short" /></td>
-                    <td><span className="skeleton sk-pill" /></td>
-                    <td><span className="skeleton sk-switch" /></td>
-                    <td><span className="skeleton sk-actions" /></td>
+                    <td className="col-brand"><span className="skeleton sk-short" /></td>
+                    <td className="price-cell"><span className="skeleton sk-price" /></td>
+                    <td className="col-condition"><span className="skeleton sk-short" /></td>
+                    <td className="col-status"><span className="skeleton sk-pill" /></td>
+                    <td className="col-active"><span className="skeleton sk-switch" /></td>
+                    <td className="col-actions"><span className="skeleton sk-actions" /></td>
                   </tr>
                 ))}
 
@@ -318,7 +318,7 @@ useEffect(() => {
                 pageRows.map((unit, i) => (
                   <tr key={unit.id_unit} className={unit.aktif ? '' : 'is-hidden'}>
                     <td className="col-no">{firstIndex + i + 1}</td>
-                    <td>
+                    <td className="col-unit">
                       <div className="table-product">
                         <UnitImage unit={unit} className="table-thumb" />
                         <span>
@@ -330,10 +330,10 @@ useEffect(() => {
                         </span>
                       </div>
                     </td>
-                    <td>{unit.merek}</td>
+                    <td className="col-brand">{unit.merek}</td>
                     <td className="price-cell">{rupiah(unit.harga_jual)}</td>
-                    <td>{unit.kondisi ?? '—'}</td>
-                    <td>
+                    <td className="col-condition">{unit.kondisi ?? '—'}</td>
+                    <td className="col-status">
                       <button
                         className={`status inline status-toggle ${isReady(unit) ? 'ready' : 'sold'}`}
                         onClick={() => toggleStock(unit.id_unit)}
@@ -343,7 +343,7 @@ useEffect(() => {
                         {statusLabel(unit)}
                       </button>
                     </td>
-                    <td>
+                    <td className="col-active">
                       <button
                         className="switch"
                         role="switch"
@@ -357,7 +357,7 @@ useEffect(() => {
                         onClick={() => toggleActive(unit.id_unit)}
                       />
                     </td>
-                    <td>
+                    <td className="col-actions">
                       <div className="table-actions">
                         <button
                           type="button"
@@ -373,6 +373,7 @@ useEffect(() => {
                           to={`/admin/produk/${unit.id_unit}/edit`}
                           state={backState}
                           title="Edit"
+                          aria-label={`Edit ${unitName(unit)}`}
                         >
                           <Icon name="edit" size={17} />
                         </Link>

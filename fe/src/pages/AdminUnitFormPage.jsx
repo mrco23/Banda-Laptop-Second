@@ -196,11 +196,11 @@ function UnitForm({ id }) {
           {suggestField('prosesor', 'Prosesor', 'Contoh: Intel Core i5 Gen 8', true)}
           {selectField('ram_gb', 'RAM', gbOptions(RAM_OPTIONS, form.ram_gb))}
           {selectField('penyimpanan_gb', 'Penyimpanan', gbOptions(STORAGE_OPTIONS, form.penyimpanan_gb))}
-          {textField('ukuran_layar_inci', 'Ukuran layar (inci)', { type: 'number', step: '0.1', min: '10', max: '18' })}
+          {textField('ukuran_layar_inci', 'Ukuran layar (inci)', { type: 'number', inputMode: 'decimal', step: '0.1', min: '10', max: '18' })}
           {textField(
             'harga_jual',
             <>Harga jual {Number(form.harga_jual) > 0 && <em className="field-hint">{rupiah(Number(form.harga_jual))}</em>}</>,
-            { type: 'number', min: '0', step: '50000', placeholder: '5300000' },
+            { type: 'number', inputMode: 'numeric', min: '0', step: '50000', placeholder: '5300000' },
           )}
           {selectField('kondisi', 'Kondisi', CONDITION_OPTIONS)}
           {selectField('status_stok', 'Status ketersediaan', STOCK_OPTIONS)}

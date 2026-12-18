@@ -6,6 +6,9 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_SIZE = 5 * 1024 * 1024
 const MAX_FILES = 20
 
+// Layar sentuh tidak bisa menarik file ke area unggah
+const isTouch = window.matchMedia('(hover: none)').matches
+
 const fileSize = (bytes) =>
   bytes >= 1024 * 1024
     ? `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
@@ -108,7 +111,7 @@ export default function PhotoUploader({ images, removedIds, onToggleRemoved, pho
         />
         <span className="photo-drop-icon"><Icon name="upload" size={22} /></span>
         <span className="photo-drop-text">
-          <strong>{dragging ? 'Lepaskan foto di sini' : 'Tarik foto ke sini'}</strong>
+          <strong>{dragging ? 'Lepaskan foto di sini' : isTouch ? 'Tambah foto unit' : 'Tarik foto ke sini'}</strong>
           <small id="unit-photos-hint">JPG, PNG, atau WEBP, maksimal 5 MB per foto</small>
         </span>
         <span className="photo-drop-button"><Icon name="plus" size={16} strokeWidth={2.2} /> Pilih Foto</span>
