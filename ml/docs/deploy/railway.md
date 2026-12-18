@@ -5,7 +5,7 @@ Express bisa memanggilnya. Ini menuntaskan item Main Quest AE: *REST API yang da
 oleh back-end aplikasi*.
 
 Railway dipilih karena **tidak meminta kartu kredit**, bisa build dari `Dockerfile`, dan kredit gratisnya
-cukup untuk API ini. Panduan alternatif: [`render.md`](render.md) (butuh kartu).
+cukup untuk API ini.
 
 **Hasil akhir:** URL publik seperti `https://banda-ml-api-production.up.railway.app` dengan endpoint
 `/api/v1/predict`, `/api/v1/extract`, `/api/v1/answer`, `/health`, dan Swagger di `/docs`.
