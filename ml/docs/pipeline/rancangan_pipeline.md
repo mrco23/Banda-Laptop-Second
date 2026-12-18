@@ -679,3 +679,6 @@ Catatan:
 - Kalibrasi SVM memakai CV biasa (tidak berkelompok) di dalam data latih, sehingga probabilitasnya bisa
   sedikit terlalu yakin. Ambang keyakinan tetap dihitung dari CV berkelompok, jadi konsisten dengan perilaku model.
 - Model `v1` lama diarsipkan di `models/arsip/v1/`.
+- Model **v3** (18 Des 2026) dilatih ulang dari `ds/data/`. Setelan, ambang, data latih/uji, dan F1 kedua kandidat
+  sama dengan tabel di atas. Yang berubah: baseline 0,782, SVM keliru menolak 6,0%, dan dari 239 baris kembar,
+  216 sudah dibuang tim DS dan 23 dibuang pipeline. Model `v2` diarsipkan di `models/arsip/v2/`.
