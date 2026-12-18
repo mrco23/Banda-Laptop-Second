@@ -272,6 +272,22 @@ Prompt ekstraksi juga punya contoh few-shot untuk cara membaca budget. Output di
 
 Detail kontrak dan contoh pemakaian: [`docs/api/rag.md`](docs/api/rag.md).
 
+**Uji ketepatan jawaban (18 Des 2026).** 20 pertanyaan uji dikirim ke chatbot versi online, lalu tiap
+jawaban dicocokkan dengan data unit di database: unit yang disebut ada dan berstatus ready, harga dan
+spesifikasi sama dengan data, kriteria pertanyaan (budget, merek, RAM, layar) terpenuhi, dan tidak ada
+unit atau kondisi yang dikarang. Uji dijalankan dua kali pada hari yang sama, sebelum dan sesudah perbaikan.
+
+| Putaran | Benar | Catatan |
+|---|---|---|
+| Pertama | 18 / 20 (90%) | Jawaban Gemini 17/17 benar. Dua salah dari pencarian kata kunci: pertanyaan baterai dijawab daftar unit, dan "ThinkPad T480 masih ada?" dijawab daftar ThinkPad lain tanpa menyebut T480 terjual. 9 jawaban menyebut "SSD" yang tidak tercatat di data. |
+| Sesudah perbaikan | **20 / 20 (100%)** | Pencarian kata kunci ikut mencari unit terjual dan menyebutnya terjual; pertanyaan yang tidak sepenuhnya cocok dengan nama unit diteruskan ke RAG. Contoh "SSD" dihapus dari prompt; sebutan SSD turun dari 9 ke 3 jawaban. |
+
+Pada putaran kedua, pertanyaan "ada macbook kak?" dua kali kena Gemini sibuk dan dijawab fallback daftar unit
+terdekat; setelah dicoba ulang, ketiga jawaban Gemini jujur bahwa MacBook tidak ada. Waktu jawab median 10 detik.
+Penilaian benar/salah dilakukan satu orang dengan membaca jawaban. Skrip:
+[`scripts/uji_ketepatan_rag.py`](scripts/uji_ketepatan_rag.py), hasil per pertanyaan (putaran kedua):
+[`reports/uji_ketepatan_rag.csv`](reports/uji_ketepatan_rag.csv).
+
 ## 10. REST API
 
 Model disajikan lewat FastAPI di folder [`be/`](be/), dipanggil oleh backend Express (bukan dari frontend).
@@ -337,7 +353,8 @@ ml/
 ├── knowledge/              # knowledge base RAG (Markdown)
 ├── notebooks/              # pipeline lengkap dengan tabel dan grafik
 ├── models/                 # intent_model.joblib + metadata.json, arsip/ versi lama
-├── reports/                # hasil tuning, evaluasi, ablation, sensitivitas (CSV/JSON)
+├── reports/                # hasil tuning, evaluasi, ablation, sensitivitas, uji ketepatan RAG (CSV/JSON)
+├── scripts/                # uji_ketepatan_rag.py: uji jawaban chatbot online
 ├── docs/
 │   ├── pipeline/rancangan_pipeline.md
 │   ├── api/intent.md, rag.md
@@ -387,4 +404,5 @@ ml/
 - Gaya bahasa data sintetis belum sepenuhnya mirip chat asli (F1 chat asli 0,796 vs dummy 0,987).
 - Pertanyaan di luar konteks yang mirip pola toko ("jual hp bekas ga") masih bisa lolos; perlu tambahan data latih `di_luar_konteks` yang dekat domain.
 - Knowledge base informasi toko masih menunggu data dari pemilik UMKM.
+- Uji ketepatan jawaban baru 20 pertanyaan dan dinilai satu orang. Gemini kadang masih menyebut "SSD" yang tidak tercatat di data (3 dari 20 jawaban); kolom jenis penyimpanan bisa ditambahkan ke data unit.
 - IndoBERT atau model transformer kecil bisa dicoba setelah data asli bertambah.

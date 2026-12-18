@@ -22,12 +22,19 @@ const REPLIES = {
     'misalnya harga, spesifikasi, kondisi, atau rekomendasi unit.',
   default:
     'Untuk pertanyaan ini, sebaiknya langsung tanyakan ke admin melalui WhatsApp agar jawabannya pasti.',
+  lookupEnd: 'Silakan cek detailnya atau hubungi admin melalui WhatsApp.',
+  soldSimilar: 'Unit serupa yang masih ready:',
+  soldNoSimilar: 'Silakan hubungi admin melalui WhatsApp untuk menanyakan unit serupa.',
   lookupNotFound:
     'Saya belum menemukan unit yang sesuai. Coba sebutkan merek atau tipe laptopnya, ' +
     'atau telusuri katalog kami.',
   fallbackMatched:
     'Berikut beberapa unit laptop yang sesuai dengan kata kunci Anda. ' +
     'Anda dapat melihat detail spesifikasi atau menghubungi admin melalui WhatsApp.',
+  candidateFallback: 'Berikut unit ready yang paling mendekati kriteria Anda:',
+  candidateFallbackEnd:
+    'Asisten AI sedang sibuk, jadi detailnya belum bisa saya jelaskan. ' +
+    'Silakan cek detail unit atau tanyakan langsung ke admin melalui WhatsApp.',
   fallbackEmpty:
     'Asisten AI sedang tidak dapat dihubungi. ' +
     'Silakan telusuri katalog atau hubungi admin melalui WhatsApp untuk rekomendasi unit.',
@@ -47,6 +54,8 @@ const STOPWORDS = new Set([
   'ada', 'apa', 'aja', 'saja', 'yang', 'kak', 'gan', 'bang', 'min', 'mas', 'mbak', 'brp', 'berapa',
   'harga', 'harganya', 'laptop', 'unit', 'masih', 'ready', 'stok', 'dong', 'nih', 'itu', 'ini',
   'buat', 'untuk', 'mau', 'cari', 'yg', 'dan', 'atau', 'dengan', 'bisa', 'gak', 'nggak', 'tidak',
+  'apakah', 'sudah', 'udah', 'lagi', 'kah', 'sih', 'tersedia', 'jual', 'dijual', 'punya', 'kalau',
+  'kalo', 'sekarang', 'kakak', 'kok', 'deh', 'tolong', 'info',
 ])
 
 const formatRupiah = (value) => `Rp${Math.trunc(Number(value)).toLocaleString('id-ID')}`
@@ -59,17 +68,24 @@ function keywordsOf(message) {
     .filter((w) => w.length > 2 && !STOPWORDS.has(w))
 }
 
-async function keywordSearch(message) {
-  const words = keywordsOf(message)
-  if (!words.length) return []
-  return (await ProductRepository.findReady())
+const haystackOf = (unit) =>
+  `${unit.unit_code} ${unit.brand} ${unit.name} ${unit.processor}`.toLowerCase()
+
+// Units sorted by how many keywords they contain (most first); units with no hit are dropped.
+function scoreByKeywords(units, words) {
+  return units
     .map((unit) => {
-      const haystack = `${unit.unit_code} ${unit.brand} ${unit.name} ${unit.processor}`.toLowerCase()
+      const haystack = haystackOf(unit)
       return { unit, hits: words.filter((word) => haystack.includes(word)).length }
     })
     .filter(({ hits }) => hits > 0)
     .sort((a, b) => b.hits - a.hits)
-    .map(({ unit }) => unit)
+}
+
+async function keywordSearch(message) {
+  const words = keywordsOf(message)
+  if (!words.length) return []
+  return scoreByKeywords(await ProductRepository.findReady(), words).map(({ unit }) => unit)
 }
 
 function matchesSpecs(product, filter) {
@@ -126,13 +142,21 @@ async function answerWithRag({ message, intent, riwayat }) {
   const products = await findCandidates(filter)
   const units = products.map(serializeUnit)
 
-  const result = await MlService.answer({
-    pertanyaan: message,
-    intent,
-    units: products.map(toMlUnit),
-    riwayat,
-    filter,
-  })
+  let result
+  try {
+    result = await MlService.answer({
+      pertanyaan: message,
+      intent,
+      units: products.map(toMlUnit),
+      riwayat,
+      filter,
+    })
+  } catch (err) {
+    if (!(err instanceof MlServiceError)) throw err
+    // Gemini busy / quota / timeout: the candidates are already known, so answer from them.
+    console.warn(`[chat] ${err.message}; memakai unit kandidat dari database.`)
+    return candidateFallback(products)
+  }
   if (result.perlu_cek) console.warn('[chat] jawaban ML perlu dicek:', result.catatan)
 
   const byCode = new Map(units.map((unit) => [unit.id_unit, unit]))
@@ -144,17 +168,45 @@ async function answerWithRag({ message, intent, riwayat }) {
   return { reply: result.jawaban, recommended_units: recommended, perlu_penjual: result.perlu_penjual }
 }
 
-async function lookupUnits({ message, intent, riwayat }) {
-  const matched = (await keywordSearch(message)).slice(0, MAX_CARDS)
-  if (!matched.length) return answerWithRag({ message, intent, riwayat })
+// ---------- Per-intent handlers ----------
 
-  const lines = matched.map((p) => `- ${p.brand} ${p.name}: ${formatRupiah(p.price)} (ready)`)
-  const intro =
-    intent === 'tanya_harga' ? 'Berikut harga unit yang sesuai:' : 'Unit berikut masih tersedia:'
+// Price / availability of a unit named in the message, answered straight from the database.
+// Searches sold units too, so "T480 masih ada?" is told the T480 is sold instead of getting other units.
+async function lookupUnits({ message, intent, riwayat }) {
+  const words = keywordsOf(message)
+  const scored = words.length ? scoreByKeywords(await ProductRepository.findAll(), words) : []
+  const topHits = scored[0]?.hits ?? 0
+  const best = scored.filter(({ hits }) => hits === topHits).map(({ unit }) => unit)
+  // Nothing named (e.g. "ada yang 5 jutaan?"), or the message asks more than price / stock
+  // (e.g. "baterai Latitude 5320 masih awet?"): let RAG work out the answer.
+  const unmatched = words.filter((word) => !best.some((unit) => haystackOf(unit).includes(word)))
+  if (!best.length || unmatched.length) return answerWithRag({ message, intent, riwayat })
+
+  const lineOf = (p) => `- ${p.brand} ${p.name}: ${formatRupiah(p.price)} (ready)`
+  const ready = best.filter((p) => p.stock_status === 'ready').slice(0, MAX_CARDS)
+  if (ready.length) {
+    const intro =
+      intent === 'tanya_harga' ? 'Berikut harga unit yang sesuai:' : 'Unit berikut masih tersedia:'
+    return {
+      reply: `${intro}\n${ready.map(lineOf).join('\n')}\n${REPLIES.lookupEnd}`,
+      recommended_units: ready.map(serializeUnit),
+      perlu_penjual: false,
+    }
+  }
+
+  // Every unit matching the name is sold: say so, then offer the closest ready units.
+  const soldNames = [...new Set(best.map((p) => `${p.brand} ${p.name}`))].slice(0, MAX_CARDS).join(', ')
+  const similar = scored
+    .filter(({ unit }) => unit.stock_status === 'ready')
+    .map(({ unit }) => unit)
+    .slice(0, MAX_CARDS)
+  const rest = similar.length
+    ? `${REPLIES.soldSimilar}\n${similar.map(lineOf).join('\n')}\n${REPLIES.lookupEnd}`
+    : REPLIES.soldNoSimilar
   return {
-    reply: `${intro}\n${lines.join('\n')}\nSilakan cek detailnya atau hubungi admin melalui WhatsApp.`,
-    recommended_units: matched.map(serializeUnit),
-    perlu_penjual: false,
+    reply: `Maaf, ${soldNames} sudah terjual. ${rest}`,
+    recommended_units: similar.map(serializeUnit),
+    perlu_penjual: !similar.length,
   }
 }
 
@@ -177,6 +229,22 @@ function templateReply(intent) {
   const reply = REPLIES[intent] ?? REPLIES.default
   const perluPenjual = ['info_toko', 'minta_kontak_penjual'].includes(intent) || !(intent in REPLIES)
   return { reply, recommended_units: [], perlu_penjual: perluPenjual }
+}
+
+// /answer failed after /extract found candidates: list them without Gemini.
+// Prices come straight from the database, so nothing is made up.
+function candidateFallback(products) {
+  const top = products.slice(0, MAX_CARDS)
+  if (!top.length) {
+    return { reply: REPLIES.fallbackEmpty, recommended_units: [], perlu_penjual: true, fallback: true }
+  }
+  const lines = top.map((p) => `- ${p.brand} ${p.name}: ${formatRupiah(p.price)}`)
+  return {
+    reply: `${REPLIES.candidateFallback}\n${lines.join('\n')}\n${REPLIES.candidateFallbackEnd}`,
+    recommended_units: top.map(serializeUnit),
+    perlu_penjual: true,
+    fallback: true,
+  }
 }
 
 async function keywordFallback(message) {
@@ -203,7 +271,8 @@ export async function handleChat(message, riwayat = []) {
     else if (LOOKUP_INTENTS.has(intent)) result = await lookupUnits(ctx)
     else result = templateReply(intent)
 
-    return { ...result, intent, fallback: false }
+    // A handler may set fallback: true itself (e.g. /answer failed, candidates listed instead).
+    return { intent, fallback: false, ...result }
   } catch (err) {
     if (!(err instanceof MlServiceError)) throw err
     console.warn(`[chat] ${err.message}; memakai pencarian kata kunci.`)

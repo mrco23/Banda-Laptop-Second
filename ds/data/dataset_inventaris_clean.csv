@@ -1,0 +1,138 @@
+id_unit,merek,tipe,prosesor,ram_gb,penyimpanan_gb,ukuran_layar_inci,harga_jual,status
+LP001,HP,ProBook 430 G7,Intel Core i5 Gen 10,8,256,13.3,5300000,ready
+LP002,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,6700000,sold
+LP003,HP,ProBook 445,AMD Ryzen 5 5600U,8,256,14.0,5200000,sold
+LP004,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,6400000,sold
+LP005,HP,EliteBook 845 G7,AMD Ryzen 5 Pro 4650U,16,256,14.0,6000000,sold
+LP006,HP,EliteBook 840 G6,Intel Core i5 Gen 8,8,256,14.0,4300000,sold
+LP007,HP,EliteBook 845 G8,AMD Ryzen 7 Pro,16,256,14.0,7400000,sold
+LP008,HP,EliteBook 845,AMD Ryzen 5 Pro 4650U,8,256,14.0,5100000,sold
+LP009,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,6300000,sold
+LP010,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,5700000,sold
+LP011,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5700000,sold
+LP012,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP013,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,6200000,sold
+LP014,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,6200000,sold
+LP015,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP016,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP017,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP018,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP019,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP020,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP021,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP022,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP023,HP,EliteBook 845,AMD Ryzen 5 Pro 5650U,16,256,14.0,5500000,sold
+LP024,HP,EliteBook 845 G8,AMD Ryzen 5 Pro 5650U,16,256,14.0,6500000,sold
+LP025,HP,EliteBook 845,AMD Ryzen 5 Pro 4650U,8,256,14.0,5100000,sold
+LP026,HP,EliteBook 845,AMD Ryzen 5 Pro 4650U,8,256,14.0,5200000,sold
+LP027,HP,EliteBook 845,AMD Ryzen 5 Pro 4650U,8,256,14.0,5100000,sold
+LP028,HP,240 G5,Intel Celeron N3060,4,256,14.0,2300000,sold
+LP029,Dell,Latitude 5320,Intel Core i5 Gen 11,16,512,13.3,6300000,ready
+LP030,Dell,Latitude 7420,Intel Core i5 Gen 11,16,256,14.0,6500000,ready
+LP031,Dell,Latitude 7400,Intel Core i7 Gen 8,8,256,14.0,4500000,sold
+LP032,Dell,Latitude 5420,Intel Core i5 Gen 11,16,256,14.0,6000000,sold
+LP033,Dell,Latitude 5490,Intel Core i5 Gen 7,8,256,14.0,3400000,sold
+LP034,Dell,Latitude 5310,Intel Core i5 Gen 10,16,256,13.0,4800000,sold
+LP035,Dell,Latitude 7400,Intel Core i5 Gen 8,8,256,14.0,4200000,sold
+LP036,Dell,Latitude 7400,Intel Core i7 Gen 8,8,256,14.0,4500000,sold
+LP037,Lenovo,ThinkPad L14 G2,AMD Ryzen 5 Pro 5650U,8,256,14.0,5700000,ready
+LP038,Lenovo,ThinkPad E14 G1,Intel Core i7 Gen 10,8,256,14.0,5500000,ready
+LP039,Lenovo,ThinkPad L14 G4,Intel Core i5 Gen 13,16,256,13.1,7500000,ready
+LP040,Lenovo,ThinkPad T490,Intel Core i5 Gen 8,16,256,14.0,5100000,sold
+LP041,Lenovo,ThinkPad T14 G2,Intel Core i5 Gen 11,16,256,13.1,6200000,sold
+LP042,Lenovo,ThinkPad L15 G3,Intel Core i7 Gen 12,16,256,15.6,7300000,sold
+LP043,Lenovo,ThinkPad T495,AMD Ryzen 5 Pro 3500U,16,256,13.1,5200000,sold
+LP044,Lenovo,ThinkBook 15 G4,Intel Core i5 Gen 12,8,256,15.6,6300000,sold
+LP045,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7200000,sold
+LP046,Lenovo,ThinkPad X13 G2,Intel Core i5 Gen 11,16,256,13.3,6300000,sold
+LP047,Lenovo,ThinkPad L13 G2,Intel Core i5 Gen 11,16,256,13.3,5700000,sold
+LP048,Lenovo,ThinkBook 15 G4,Intel Core i5 Gen 12,16,256,15.6,6900000,sold
+LP049,Lenovo,ThinkPad X12 Detachable G1,Intel Core i5 Gen 11,8,256,12.3,6600000,sold
+LP050,Lenovo,ThinkPad L13 Yoga G3,Intel Core i3-1215U,8,256,13.3,5800000,sold
+LP051,Lenovo,ThinkPad L13 Yoga G1,Intel Core i5-10210U,16,256,13.3,5000000,sold
+LP052,Lenovo,ThinkPad T14s G2,Intel Core i5 Gen 11,16,256,14.0,6000000,sold
+LP053,Lenovo,ThinkPad T14s,AMD Ryzen 7 Pro 4750U,16,256,14.0,5999999,sold
+LP054,Lenovo,ThinkPad T14,Intel Core i5 Gen 10,16,256,13.1,5600000,sold
+LP055,Lenovo,ThinkPad X1,Intel Core i5 Gen 8,8,256,14.0,5200000,sold
+LP056,Lenovo,ThinkPad T14 G2,AMD Ryzen 5 Pro 5650U,16,256,14.0,6300000,sold
+LP057,Lenovo,ThinkPad T15 G1,Intel Core i7 Gen 10,16,256,15.6,6100000,sold
+LP058,Lenovo,ThinkPad T480,Intel Core i7 Gen 8,8,256,14.0,4900000,sold
+LP059,Lenovo,ThinkPad T480,Intel Core i5 Gen 8,8,256,14.0,4500000,sold
+LP060,Lenovo,ThinkPad L13 Yoga G2,Intel Core i5 Gen 11,16,256,13.3,6700000,sold
+LP061,Lenovo,ThinkPad T14,AMD Ryzen 7 Pro 5850U,16,256,13.1,7200000,sold
+LP062,Lenovo,ThinkPad X1 Carbon G8,Intel Core i5 Gen 10,16,256,14.0,6700000,sold
+LP063,Lenovo,ThinkPad T14 G2,Intel Core i5 Gen 11,16,256,13.1,6300000,sold
+LP064,Lenovo,ThinkPad X13 G1,Intel Core i5 Gen 10,16,256,13.3,5400000,sold
+LP065,Lenovo,ThinkPad T470,Intel Core i5 Gen 7,8,256,13.1,3800000,sold
+LP066,Lenovo,ThinkPad T15,Intel Core i7 Gen 10,16,512,15.6,6800000,sold
+LP067,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7000000,sold
+LP068,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7200000,sold
+LP069,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7300000,sold
+LP070,Lenovo,ThinkPad T14 G2,Intel Core i5 Gen 11,16,256,14.0,6200000,sold
+LP071,Lenovo,ThinkPad X1 Carbon G8,Intel Core i5 Gen 10,16,256,14.0,6700000,sold
+LP072,Lenovo,ThinkPad X1 Carbon G8,Intel Core i5 Gen 10,16,256,13.1,6700000,sold
+LP073,Lenovo,ThinkPad T14s G2,Intel Core i7 Gen 11,32,512,13.1,8300000,sold
+LP074,Lenovo,ThinkPad T14 G2,AMD Ryzen 5 Pro 5650U,16,256,14.0,6200000,sold
+LP075,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,5500000,sold
+LP076,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,5000000,sold
+LP077,Lenovo,ThinkPad T470s,Intel Core i7 Gen 6,8,256,14.0,4100000,sold
+LP078,Lenovo,ThinkPad T14 G2,Intel Core i7 Gen 11,16,256,13.1,6700000,sold
+LP079,Lenovo,ThinkPad T14 G2,AMD Ryzen 5 Pro 5650U,16,256,14.0,6200000,sold
+LP080,Lenovo,ThinkPad T460s,Intel Core i7 Gen 6,8,256,14.0,3800000,sold
+LP081,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7200000,sold
+LP082,Lenovo,ThinkPad T14,Intel Core i7 Gen 10,16,256,13.1,6300000,sold
+LP083,Lenovo,ThinkPad T14,Intel Core i7 Gen 10,16,256,13.1,6000000,sold
+LP084,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,5500000,sold
+LP085,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7000000,sold
+LP086,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,5500000,sold
+LP087,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6000000,sold
+LP088,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6000000,sold
+LP089,Lenovo,ThinkPad L13 Yoga,Intel Core i5 Gen 12,16,256,13.3,7000000,sold
+LP090,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6000000,sold
+LP091,Lenovo,ThinkPad T14,Intel Core i7 Gen 10,16,256,13.1,6000000,sold
+LP092,Lenovo,ThinkPad T14,Intel Core i7 Gen 11,16,256,13.1,6300000,sold
+LP093,Lenovo,ThinkPad T14 G1,Intel Core i7 Gen 10,16,256,13.1,6500000,sold
+LP094,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6000000,sold
+LP095,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7000000,sold
+LP096,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,6900000,sold
+LP097,Lenovo,ThinkPad T14 G2,Intel Core i7 Gen 11,16,256,14.0,7300000,sold
+LP098,Lenovo,ThinkPad L13 Yoga G3,Intel Core i5 Gen 12,16,256,13.3,7000000,sold
+LP099,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6500000,sold
+LP100,Lenovo,ThinkPad T14 G2,Intel Core i7 Gen 11,16,256,14.0,7300000,sold
+LP101,Lenovo,ThinkPad T14 G2,Intel Core i7 Gen 11,16,256,14.0,7000000,sold
+LP102,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6100000,sold
+LP103,Lenovo,ThinkPad T14 G2,Intel Core i7 Gen 11,16,256,13.1,6799999,sold
+LP104,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro 3500U,16,256,14.0,4999999,sold
+LP105,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro 3500U,16,256,14.0,5000000,sold
+LP106,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10 vPro,16,256,13.3,6100000,sold
+LP107,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro 3500U,16,256,14.0,5000000,sold
+LP108,Lenovo,ThinkPad T470s,Intel Core i5 Gen 7,16,256,14.0,4200000,sold
+LP109,Lenovo,ThinkPad X390,Intel Core i5 Gen 8,16,256,13.3,4299000,sold
+LP110,Lenovo,ThinkPad T490s,Intel Core i5 Gen 8,8,256,14.0,4500000,sold
+LP111,Lenovo,ThinkPad T490s,Intel Core i5 Gen 8,8,256,14.0,4400000,sold
+LP112,Lenovo,ThinkPad X390 Yoga,Intel Core i5 Gen 8,16,256,13.3,5300000,sold
+LP113,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro,16,256,14.0,4900000,sold
+LP114,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro 3500U,16,256,14.0,4900000,sold
+LP115,Lenovo,ThinkPad T14s,Intel Core i5 Gen 10,16,256,14.0,5600000,sold
+LP116,Lenovo,ThinkPad T14s,Intel Core i5 Gen 11,16,256,14.0,5600000,sold
+LP117,Lenovo,ThinkPad T14,AMD Ryzen 5 Pro,16,256,14.0,5500000,sold
+LP118,Lenovo,ThinkPad T14,AMD Ryzen 5 Pro 4650U,16,256,14.0,5600000,sold
+LP119,Lenovo,ThinkPad T14s,Intel Core i5 Gen 10,16,256,14.0,5499999,sold
+LP120,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro 3500U,16,256,14.0,5100000,sold
+LP121,Lenovo,ThinkPad T14,AMD Ryzen 5 Pro 4650U,16,256,14.0,5600000,sold
+LP122,Lenovo,ThinkPad T490s,Intel Core i7 Gen 8 vPro,32,256,14.0,5300000,sold
+LP123,Lenovo,ThinkPad T490s,Intel Core i7 Gen 8 vPro,32,256,14.0,5300000,sold
+LP124,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro,16,256,14.0,5000000,sold
+LP125,Lenovo,ThinkPad T490s,Intel Core i7 Gen 8 vPro,32,256,14.0,5299999,sold
+LP126,Lenovo,ThinkPad T490s,Intel Core i7 Gen 8 vPro,32,256,14.0,5299999,sold
+LP127,Lenovo,ThinkPad T490s,Intel Core i7 Gen 8 vPro,32,256,14.0,5300000,sold
+LP128,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro,16,256,14.0,4900000,sold
+LP129,Lenovo,ThinkPad T14,AMD Ryzen 5 Pro,16,256,13.1,5500000,sold
+LP130,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro,16,256,13.1,5000000,sold
+LP131,Lenovo,ThinkPad T495s,AMD Ryzen 5 Pro,16,256,13.1,4900000,sold
+LP132,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10,16,256,13.3,6100000,sold
+LP133,Lenovo,ThinkPad X13 Yoga,Intel Core i5 Gen 10,16,256,13.3,6200000,sold
+LP134,Lenovo,ThinkPad L13 Yoga,Intel Core i5 Gen 11,16,256,13.3,6999999,sold
+LP135,Lenovo,ThinkPad L13,Intel Core i5 Gen 10,16,256,13.3,6999999,sold
+LP136,Lenovo,ThinkPad L13,Intel Core i5 Gen 11,16,256,13.3,5999999,sold
+LP137,Lenovo,ThinkPad L13,Intel Core i5 Gen 12,16,256,13.3,5500000,sold
