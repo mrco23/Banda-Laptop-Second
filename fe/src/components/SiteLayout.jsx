@@ -40,11 +40,11 @@ function Navbar() {
             <Icon name="sliders" size={18} /> {admin ? 'Dashboard' : 'Login Admin'}
           </Link>
           <button className="mobile-menu" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu" aria-expanded={menuOpen}>
-            <Icon name={menuOpen ? 'x' : 'menu'} />
+            <Icon key={menuOpen ? 'x' : 'menu'} name={menuOpen ? 'x' : 'menu'} />
           </button>
         </div>
       </div>
-      {menuOpen && <nav className="mobile-nav">{links}</nav>}
+      <nav className={`mobile-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Menu utama">{links}</nav>
     </header>
   )
 }

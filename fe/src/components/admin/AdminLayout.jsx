@@ -15,15 +15,18 @@ const PAGES_WITH_OWN_LOADING = new Set(['/admin/produk', '/admin/pengaturan'])
 const COLLAPSED_KEY = 'banda-laptop-second:sidebar-collapsed'
 const MOBILE_QUERY = '(max-width: 700px)'
 
+const COMPACT_QUERY = '(max-width: 1024px)'
+
 const isMobile = () => window.matchMedia(MOBILE_QUERY).matches
 
 function initialCollapsed() {
   if (isMobile()) return true
   try {
-    return localStorage.getItem(COLLAPSED_KEY) === '1'
+    const saved = localStorage.getItem(COLLAPSED_KEY)
+    if (saved !== null) return saved === '1'
   } catch {
-    return false
   }
+  return window.matchMedia(COMPACT_QUERY).matches
 }
 
 export default function AdminLayout() {
@@ -32,9 +35,25 @@ export default function AdminLayout() {
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(initialCollapsed)
 
+  // Di HP sidebar menjadi laci; saat layar diputar atau diubah ukurannya, mulai lagi dari keadaan awal.
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY)
+    const reset = () => setCollapsed(initialCollapsed())
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape' && isMobile()) setCollapsed(true)
+    }
+    media.addEventListener('change', reset)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      media.removeEventListener('change', reset)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
+
   if (authChecking) {
     return (
       <div className={`admin-shell admin-shell-loading ${collapsed ? 'sidebar-collapsed' : ''}`}>
+        <div className="admin-topbar" aria-hidden="true" />
         <aside className="admin-sidebar" aria-hidden="true" />
         <main className="admin-main"><AdminPageSkeleton /></main>
       </div>
@@ -75,7 +94,13 @@ export default function AdminLayout() {
 
   return (
     <div className={`admin-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <aside className="admin-sidebar" aria-label="Navigasi admin">
+      <div className="admin-topbar">
+        <button type="button" onClick={toggleSidebar} aria-expanded={!collapsed} aria-controls="admin-sidebar" aria-label="Buka menu admin">
+          <Icon name="menu" size={22} />
+        </button>
+        <Link to="/" className="admin-logo-link" aria-label="Ke beranda Banda Laptop Second"><Logo inverse /></Link>
+      </div>
+      <aside className="admin-sidebar" id="admin-sidebar" aria-label="Navigasi admin">
         <div className="admin-sidebar-top">
           <Link to="/" className="admin-logo-link" aria-label="Ke beranda Banda Laptop Second" title="Ke beranda">
             <Logo inverse />

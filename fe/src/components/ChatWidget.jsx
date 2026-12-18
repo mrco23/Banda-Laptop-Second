@@ -31,6 +31,9 @@ function formatTime() {
 const TYPE_INTERVAL = 18 
 const TYPE_MAX_TICKS = 90 
 
+// Samakan dengan media query layar penuh .chat-window di index.css
+const FULLSCREEN_QUERY = '(max-width: 700px), (max-height: 480px)'
+
 function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
@@ -123,6 +126,11 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
 
   const finishTyping = (index) => {
     setMessages((prev) => prev.map((m, i) => (i === index && m.typing ? { ...m, typing: false } : m)))
+  }
+
+  // Chat menutupi seluruh layar HP, jadi harus ditutup agar halaman unit yang dibuka terlihat.
+  const closeIfFullscreen = () => {
+    if (window.matchMedia(FULLSCREEN_QUERY).matches) setOpen(false)
   }
 
   const toggleSize = () => {
@@ -220,6 +228,8 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
                   <Link
                     key={u.id_unit}
                     to={`/unit/${u.id_unit}`}
+                    className="chat-unit-link"
+                    onClick={closeIfFullscreen}
                     style={{
                       display: 'block',
                       padding: '0.45rem 0.65rem',
@@ -261,6 +271,8 @@ export default function ChatWidget({ open, setOpen, waNumber }) {
           onChange={(event) => setMessage(event.target.value)}
           onKeyDown={(event) => event.key === 'Enter' && submit()}
           placeholder="Tanyakan sesuatu tentang laptop..."
+          aria-label="Tulis pesan"
+          enterKeyHint="send"
           disabled={sending}
         />
         <button onClick={() => submit()} disabled={sending} aria-label="Kirim pesan">
