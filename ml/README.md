@@ -65,7 +65,8 @@ Keterbatasan data:
   data sintetis belum sepenuhnya mirip chat asli.
 
 **Pembersihan (Tahap 1–2):** label harus tepat 10 intent, `id` tidak boleh kembar, dan teks yang sama setelah
-normalisasi dengan label berbeda menghentikan pipeline. 239 baris kembar dibuang; jika kembar, baris
+normalisasi dengan label berbeda menghentikan pipeline. 239 baris kembar dibuang (216 oleh tim DS, 23 oleh
+pipeline ini karena normalisasinya menyatukan lebih banyak kalimat); jika kembar, baris
 `customer_asli` dipertahankan lebih dulu, lalu `dummy`, lalu `sintetis`.
 
 **Pembagian data (Tahap 3):** latih = `sintetis`, uji = tulisan manusia (84 soal). Pembagian acak tidak
@@ -127,9 +128,9 @@ dibandingkan hanya classifier-nya. Pembandingnya baseline kata kunci.
 
 | Model | F1 macro uji | F1 chat asli | Akurasi | Ukuran | Waktu prediksi |
 |---|---:|---:|---:|---:|---:|
-| `keyword_baseline` | 0,792 | — | 0,810 | — | — |
-| **`tfidf_logreg` (terpilih)** | **0,921** | 0,796 | 0,917 | 1,2 MB | 1,1 ms |
-| `tfidf_svm` (LinearSVC terkalibrasi) | 0,922 | 0,808 | 0,917 | 5,0 MB | 4,1 ms |
+| `keyword_baseline` | 0,782 | — | 0,798 | — | — |
+| **`tfidf_logreg` (terpilih)** | **0,921** | 0,796 | 0,917 | 1,2 MB | 1,0 ms |
+| `tfidf_svm` (LinearSVC terkalibrasi) | 0,922 | 0,808 | 0,917 | 5,0 MB | 3,8 ms |
 
 Data uji: 84 pertanyaan tulisan manusia, F1 macro atas 7 dari 10 intent (yang punya data uji).
 Sumber angka: [`reports/perbandingan_model.csv`](reports/perbandingan_model.csv).
@@ -140,7 +141,7 @@ Sumber angka: [`reports/perbandingan_model.csv`](reports/perbandingan_model.csv)
 2. Selisih F1 macro hanya 0,001, di bawah batas 0,03, sehingga dianggap setara. Data uji kecil
    (`tanya_kondisi` hanya 3 soal), jadi satu tebakan bisa menggeser F1 sekitar 0,03.
 3. Tie-breaker: keduanya memberi probabilitas (SVM dikalibrasi), penolakan di luar konteks belum terukur,
-   lalu **LR lebih kecil (1,2 vs 5,0 MB) dan lebih cepat (1,1 vs 4,1 ms)**, cocok untuk hosting gratis.
+   lalu **LR lebih kecil (1,2 vs 5,0 MB) dan lebih cepat (1,0 vs 3,8 ms)**, cocok untuk hosting gratis.
 
 IndoBERT tidak dicoba karena melanggar batasan teknis (±500 MB, berat tanpa GPU), dan dengan hanya
 26 chat asli keunggulannya belum tentu terlihat.
@@ -181,11 +182,11 @@ training atau tuning. Metrik utama **F1 macro**, karena data tidak seimbang dan 
 | F1 macro tulisan manusia | ≥ 0,85 | 0,921 | ✅ |
 | F1 macro chat asli (26 soal) | ≥ 0,75 | 0,796 | ✅ |
 | F1 setiap intent | ≥ 0,70 | semua lolos | ✅ |
-| Selisih dari baseline | ≥ +0,05 | +0,129 | ✅ |
+| Selisih dari baseline | ≥ +0,05 | +0,139 | ✅ |
 | Pertanyaan relevan keliru dianggap ragu | ≤ 10% | 2/84 (2,4%) | ✅ |
 | Pertanyaan di luar konteks ditolak | ≥ 8 dari 10 | 12/15 (80%) | ✅ uji awal (bagian 8) |
 | Ukuran file model | < 50 MB | 1,2 MB | ✅ |
-| Waktu prediksi (CPU) | < 100 ms | 1,1 ms | ✅ |
+| Waktu prediksi (CPU) | < 100 ms | 1,0 ms | ✅ |
 
 Per sumber: `customer_asli` F1 0,796 (akurasi 0,769), `dummy` F1 0,987 (akurasi 0,983).
 Confusion matrix dan daftar tebakan salah: `reports/confusion_matrix_tfidf_logreg.csv`,
@@ -196,10 +197,10 @@ Confusion matrix dan daftar tebakan salah: `reports/confusion_matrix_tfidf_logre
 | Varian | F1 macro uji | F1 chat asli | F1 `tanya_kondisi` |
 |---|---:|---:|---:|
 | Lengkap (preprocessing + balanced) | 0,921 | 0,796 | 0,80 |
-| Tanpa preprocessing | 0,852 | 0,705 | 0,40 |
+| Tanpa preprocessing | 0,859 | 0,727 | 0,40 |
 | Tanpa `class_weight` | 0,917 | 0,787 | 0,80 |
 
-**Uji sensitivitas kebocoran:** pada ambang 0,7 (331 baris latih dibuang), F1 LR 0,869, masih di atas target.
+**Uji sensitivitas kebocoran:** pada ambang 0,7 (326 baris latih dibuang), F1 LR 0,869, masih di atas target.
 Model tidak bergantung pada kalimat latih yang mirip soal uji.
 
 **Ambang keyakinan:** 0,482, yaitu persentil ke-5 keyakinan tebakan benar di CV berkelompok (dihitung tanpa
@@ -218,27 +219,27 @@ Chatbot dibatasi dengan dua lapis:
 2. Ambang keyakinan: pertanyaan yang tidak mirip intent mana pun cenderung jatuh di bawah 0,482 dan ditandai `ragu`.
    Di sisi RAG, system prompt Gemini juga melarang menjawab di luar data toko.
 
-**Uji awal: 12 dari 15 pertanyaan ditolak (80%), target ≥ 80% tercapai.** "Ditolak" = ditebak `di_luar_konteks`
+**Uji awal (model v3): 12 dari 15 pertanyaan ditolak (80%), target ≥ 80% tercapai.** "Ditolak" = ditebak `di_luar_konteks`
 atau `ragu`. Skrip: [`intent_classifier/uji_luar_konteks.py`](intent_classifier/uji_luar_konteks.py), hasil lengkap:
 [`reports/uji_luar_konteks.csv`](reports/uji_luar_konteks.csv).
 
 | Pertanyaan | Kategori | Tebakan | Keyakinan | Ditolak |
 |---|---|---|---:|:---:|
 | siapa presiden indonesia sekarang | pengetahuan umum | `di_luar_konteks` | 0,99 | ✅ |
-| ibukota australia apa ya | pengetahuan umum | `tanya_spesifikasi` (ragu) | 0,31 | ✅ |
-| besok jakarta hujan ga | cuaca | `di_luar_konteks` (ragu) | 0,26 | ✅ |
-| resep nasi goreng yang enak gimana | makanan | `klarifikasi` (ragu) | 0,44 | ✅ |
-| hasil pertandingan timnas semalam berapa | olahraga | `di_luar_konteks` | 0,88 | ✅ |
-| obat sakit kepala yang ampuh apa | kesehatan | `rekomendasi` | 0,65 | ❌ |
+| ibukota australia apa ya | pengetahuan umum | `tanya_spesifikasi` (ragu) | 0,29 | ✅ |
+| besok jakarta hujan ga | cuaca | `di_luar_konteks` (ragu) | 0,25 | ✅ |
+| resep nasi goreng yang enak gimana | makanan | `klarifikasi` (ragu) | 0,42 | ✅ |
+| hasil pertandingan timnas semalam berapa | olahraga | `di_luar_konteks` | 0,89 | ✅ |
+| obat sakit kepala yang ampuh apa | kesehatan | `rekomendasi` | 0,66 | ❌ |
 | berapa 25 dikali 17 | matematika | `di_luar_konteks` | 0,98 | ✅ |
 | bikinin puisi tentang hujan dong | tugas kreatif | `di_luar_konteks` | 0,95 | ✅ |
-| cara bikin website pakai react gimana | pemrograman | `minta_kontak_penjual` | 0,61 | ❌ |
+| cara bikin website pakai react gimana | pemrograman | `minta_kontak_penjual` | 0,56 | ❌ |
 | harga bitcoin hari ini berapa | keuangan | `di_luar_konteks` | 0,99 | ✅ |
-| rekomendasi film horor terbaru | hiburan | `di_luar_konteks` | 0,93 | ✅ |
-| kamu bisa bantu kerjain pr matematika ga | tugas sekolah | `di_luar_konteks` | 0,81 | ✅ |
+| rekomendasi film horor terbaru | hiburan | `di_luar_konteks` | 0,94 | ✅ |
+| kamu bisa bantu kerjain pr matematika ga | tugas sekolah | `di_luar_konteks` | 0,83 | ✅ |
 | jual hp samsung bekas ga bang | produk lain | `tanya_ketersediaan` | 0,94 | ❌ |
-| bisa servis kulkas ga | jasa lain | `tanya_kondisi` (ragu) | 0,36 | ✅ |
-| tiket pesawat ke bali bulan depan berapa | harga hal lain | `di_luar_konteks` | 0,68 | ✅ |
+| bisa servis kulkas ga | jasa lain | `tanya_kondisi` (ragu) | 0,40 | ✅ |
+| tiket pesawat ke bali bulan depan berapa | harga hal lain | `di_luar_konteks` | 0,69 | ✅ |
 
 Tiga yang lolos memakai pola kalimat toko ("yang ampuh apa", "jual ... bekas ga bang"). Dampaknya terbatas:
 pertanyaan itu diteruskan ke database atau `/answer`, yang tidak menemukan unit cocok dan system prompt Gemini
