@@ -1,13 +1,29 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { AdminHeader } from '../components/admin/AdminLayout.jsx'
+import { SelectField, SuggestField } from '../components/admin/FormSelect.jsx'
+import PhotoUploader from '../components/admin/PhotoUploader.jsx'
 import Icon from '../components/Icon.jsx'
 import { nextUnitId, useUnits } from '../store/UnitsContext.jsx'
 import { rupiah } from '../lib/format.js'
 
 const RAM_OPTIONS = [4, 8, 16, 32, 64]
 const STORAGE_OPTIONS = [128, 256, 512, 1024]
-const CONDITION_OPTIONS = ['Sangat Baik', 'Baik', 'Cukup']
+const CONDITION_OPTIONS = [
+  { value: '', label: 'Belum dinilai' },
+  ...['Sangat Baik', 'Baik', 'Cukup'].map((grade) => ({ value: grade, label: grade })),
+]
+const STOCK_OPTIONS = [
+  { value: 'ready', label: 'Ready' },
+  { value: 'sold', label: 'Terjual' },
+]
+
+// Nilai tersimpan di luar daftar standar (mis. RAM 12 GB) tetap ditampilkan sebagai pilihan.
+const gbOptions = (sizes, current) =>
+  [...new Set([...sizes, current])]
+    .filter(Boolean)
+    .sort((a, b) => a - b)
+    .map((gb) => ({ value: gb, label: `${gb} GB` }))
 
 const emptyUnit = (id) => ({
   id_unit: id,
@@ -44,16 +60,16 @@ function UnitForm({ id }) {
   const existing = id ? units.find((unit) => unit.id_unit === id) : null
   const [form, setForm] = useState(() => existing ?? emptyUnit(nextUnitId(units)))
   const [errors, setErrors] = useState({})
-  const [selectedFiles, setSelectedFiles] = useState([])
+  const [newPhotos, setNewPhotos] = useState([])
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [pendingDeleteImageIds, setPendingDeleteImageIds] = useState([])
-  const [existingImages, setExistingImages] = useState(() => existing?.images ?? [])
+  const [removedImageIds, setRemovedImageIds] = useState([])
+  const existingImages = existing?.images ?? []
 
-  const removeExistingImage = (imageId) => {
-    setExistingImages((current) => current.filter((img) => img.id !== imageId))
-    setPendingDeleteImageIds((current) => (current.includes(imageId) ? current : [...current, imageId]))
-  }
+  const toggleRemovedImage = (imageId) =>
+    setRemovedImageIds((current) =>
+      current.includes(imageId) ? current.filter((item) => item !== imageId) : [...current, imageId],
+    )
 
   const suggestions = useMemo(
     () => ({
@@ -77,11 +93,12 @@ function UnitForm({ id }) {
     )
   }
 
-  const set = (field) => (event) => {
-    const { type, checked, value } = event.target
-    setForm((current) => ({ ...current, [field]: type === 'checkbox' ? checked : value }))
+  const change = (field) => (value) => {
+    setForm((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
+
+  const set = (field) => ({ target }) => change(field)(target.type === 'checkbox' ? target.checked : target.value)
 
   const submit = async (event) => {
     event.preventDefault()
@@ -92,8 +109,8 @@ function UnitForm({ id }) {
     setSaving(true)
     setSubmitError('')
     try {
-      for (const imageId of pendingDeleteImageIds) {
-        await deleteUnitImage(form.id_unit, imageId)
+      for (const image of existingImages) {
+        if (removedImageIds.includes(image.id)) await deleteUnitImage(form.id_unit, image.id)
       }
       await saveUnit(
         {
@@ -108,7 +125,7 @@ function UnitForm({ id }) {
           kondisi: form.kondisi || null,
           kondisi_ringkas: form.kondisi_ringkas?.trim() || null,
         },
-        selectedFiles,
+        newPhotos.map((photo) => photo.file),
       )
       navigate(backTo)
     } catch (err) {
@@ -118,13 +135,42 @@ function UnitForm({ id }) {
     }
   }
 
-  const field = (name, label, input, wide = false) => (
-    <label className={`${wide ? 'wide' : ''} ${errors[name] ? 'has-error' : ''}`}>
-      {label}
-      {input}
-      {errors[name] && <small className="field-error">{errors[name]}</small>}
-    </label>
+  const controlProps = (name) => ({
+    id: `unit-${name}`,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `unit-${name}-error` : undefined,
+  })
+
+  const field = (name, label, control, wide = false) => (
+    <div className={`form-field ${wide ? 'wide' : ''} ${errors[name] ? 'has-error' : ''}`}>
+      <label className="form-label" id={`unit-${name}-label`} htmlFor={`unit-${name}`}>{label}</label>
+      {control}
+      {errors[name] && <small className="field-error" id={`unit-${name}-error`}>{errors[name]}</small>}
+    </div>
   )
+
+  const textField = (name, label, props, wide) =>
+    field(name, label, <input {...controlProps(name)} value={form[name]} onChange={set(name)} {...props} />, wide)
+
+  const selectField = (name, label, options) =>
+    field(name, label, <SelectField id={`unit-${name}`} label={label} value={form[name] ?? ''} options={options} onChange={change(name)} />)
+
+  const suggestField = (name, label, placeholder, wide) =>
+    field(
+      name,
+      label,
+      <SuggestField
+        id={`unit-${name}`}
+        label={label}
+        value={form[name]}
+        suggestions={suggestions[name]}
+        onChange={change(name)}
+        placeholder={placeholder}
+        invalid={Boolean(errors[name])}
+        describedBy={errors[name] ? `unit-${name}-error` : undefined}
+      />,
+      wide,
+    )
 
   return (
     <>
@@ -145,92 +191,45 @@ function UnitForm({ id }) {
           </div>
         </div>
         <div className="form-grid">
-          {field('merek', 'Merek', <input list="merek-options" value={form.merek} onChange={set('merek')} placeholder="Contoh: Lenovo" />)}
-          {field('tipe', 'Tipe', <input value={form.tipe} onChange={set('tipe')} placeholder="Contoh: ThinkPad T480" />)}
-          {field('prosesor', 'Prosesor', <input list="prosesor-options" value={form.prosesor} onChange={set('prosesor')} placeholder="Contoh: Intel Core i5 Gen 8" />, true)}
-          {field('ram_gb', 'RAM', <select value={form.ram_gb} onChange={set('ram_gb')}>{RAM_OPTIONS.map((gb) => <option key={gb} value={gb}>{gb} GB</option>)}</select>)}
-          {field('penyimpanan_gb', 'Penyimpanan', <select value={form.penyimpanan_gb} onChange={set('penyimpanan_gb')}>{STORAGE_OPTIONS.map((gb) => <option key={gb} value={gb}>{gb} GB</option>)}</select>)}
-          {field('ukuran_layar_inci', 'Ukuran layar (inci)', <input type="number" step="0.1" min="10" max="18" value={form.ukuran_layar_inci} onChange={set('ukuran_layar_inci')} />)}
-          {field(
+          {suggestField('merek', 'Merek', 'Contoh: Lenovo')}
+          {textField('tipe', 'Tipe', { placeholder: 'Contoh: ThinkPad T480' })}
+          {suggestField('prosesor', 'Prosesor', 'Contoh: Intel Core i5 Gen 8', true)}
+          {selectField('ram_gb', 'RAM', gbOptions(RAM_OPTIONS, form.ram_gb))}
+          {selectField('penyimpanan_gb', 'Penyimpanan', gbOptions(STORAGE_OPTIONS, form.penyimpanan_gb))}
+          {textField('ukuran_layar_inci', 'Ukuran layar (inci)', { type: 'number', step: '0.1', min: '10', max: '18' })}
+          {textField(
             'harga_jual',
             <>Harga jual {Number(form.harga_jual) > 0 && <em className="field-hint">{rupiah(Number(form.harga_jual))}</em>}</>,
-            <input type="number" min="0" step="50000" value={form.harga_jual} onChange={set('harga_jual')} placeholder="5300000" />,
+            { type: 'number', min: '0', step: '50000', placeholder: '5300000' },
           )}
-          {field(
-            'kondisi',
-            'Kondisi',
-            <select value={form.kondisi ?? ''} onChange={set('kondisi')}>
-              <option value="">Belum dinilai</option>
-              {CONDITION_OPTIONS.map((option) => <option key={option}>{option}</option>)}
-            </select>,
-          )}
-          {field(
-            'status_stok',
-            'Status ketersediaan',
-            <select value={form.status_stok} onChange={set('status_stok')}>
-              <option value="ready">Ready</option>
-              <option value="sold">Terjual</option>
-            </select>,
-          )}
+          {selectField('kondisi', 'Kondisi', CONDITION_OPTIONS)}
+          {selectField('status_stok', 'Status ketersediaan', STOCK_OPTIONS)}
           {field(
             'kondisi_ringkas',
             'Catatan kondisi',
-            <textarea rows={3} value={form.kondisi_ringkas ?? ''} onChange={set('kondisi_ringkas')} placeholder="Contoh: baterai 85%, lecet halus di bodi, keyboard normal" />,
+            <textarea {...controlProps('kondisi_ringkas')} rows={3} value={form.kondisi_ringkas ?? ''} onChange={set('kondisi_ringkas')} placeholder="Contoh: baterai 85%, lecet halus di bodi, keyboard normal" />,
             true,
           )}
-          <label className="wide">
-            Foto unit
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
+          <div className="wide">
+            <PhotoUploader
+              images={existingImages}
+              removedIds={removedImageIds}
+              onToggleRemoved={toggleRemovedImage}
+              photos={newPhotos}
+              onPhotosChange={setNewPhotos}
+              disabled={saving}
             />
-            {selectedFiles.length > 0 && (
-              <small className="field-hint">{selectedFiles.length} foto baru siap diunggah.</small>
-            )}
-            {existingImages.length > 0 && (
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                {existingImages.map((img) => (
-                  <div key={img.id} style={{ position: 'relative' }}>
-                    <img
-                      src={img.image_url}
-                      alt={existing.tipe}
-                      style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 8 }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeExistingImage(img.id)}
-                      style={{
-                        position: 'absolute',
-                        top: 4,
-                        right: 4,
-                        background: 'rgba(0,0,0,0.7)',
-                        color: '#fff',
-                        borderRadius: 999,
-                        padding: '2px 6px',
-                        fontSize: 11,
-                      }}
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            {submitError && <small className="field-error">{submitError}</small>}
-          </label>
+          </div>
           <label className="wide checkbox-row">
             <input type="checkbox" checked={form.aktif} onChange={set('aktif')} />
             <span>Unit aktif — tampil di katalog (matikan untuk menonaktifkan, unit tidak dihapus)</span>
           </label>
+          {submitError && <p className="field-error wide" role="alert">{submitError}</p>}
         </div>
         <div className="form-actions">
           <button type="button" className="cancel" onClick={() => navigate(backTo)}>Batal</button>
           <button type="submit" className="save" disabled={saving}><Icon name="check" /> {saving ? 'Menyimpan...' : 'Simpan Unit'}</button>
         </div>
-        <datalist id="merek-options">{suggestions.merek.map((value) => <option key={value} value={value} />)}</datalist>
-        <datalist id="prosesor-options">{suggestions.prosesor.map((value) => <option key={value} value={value} />)}</datalist>
       </form>
     </>
   )
