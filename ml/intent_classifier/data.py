@@ -20,10 +20,9 @@ class DataValidationError(ValueError):
 
 @dataclass
 class DataReport:
-    path: str = ""
-    sha256: str = ""
-    n_raw: dict = field(default_factory=dict)          # jumlah baris per sheet
-    extra_sheet_found: bool = False
+    path: str = ""                                      # folder data
+    sha256: dict = field(default_factory=dict)          # hash per file
+    n_raw: dict = field(default_factory=dict)           # jumlah baris per file
     dropped_empty: int = 0
     dropped_duplicates: int = 0
     duplicates_by_intent: dict = field(default_factory=dict)
@@ -42,13 +41,13 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _read_sheet(path: Path, sheet: str) -> pd.DataFrame:
-    df = pd.read_excel(path, sheet_name=sheet)
+def _read_csv(path: Path) -> pd.DataFrame:
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""])
     df.columns = [str(c).strip().lower() for c in df.columns]
     missing = [c for c in config.REQUIRED_COLUMNS if c not in df.columns]
     if missing:
-        raise DataValidationError(f"Sheet '{sheet}': kolom wajib tidak ada: {missing}. Kolom yang ada: {list(df.columns)}")
-    df["sheet"] = sheet
+        raise DataValidationError(f"{path.name}: kolom wajib tidak ada: {missing}. Kolom yang ada: {list(df.columns)}")
+    df["file"] = path.name
     return df
 
 
@@ -95,16 +94,16 @@ def validate(df: pd.DataFrame, report: DataReport) -> pd.DataFrame:
     if absent:
         raise DataValidationError(f"Intent tidak muncul sama sekali di dataset: {absent}")
 
-    # 3. nilai sumber; `uji_tambahan` hanya boleh di sheet data uji tambahan
+    # 3. nilai sumber; file latih hanya berisi sumber latih, file uji hanya sumber uji
     bad_src = ~df["sumber"].isin(config.SOURCES)
     if bad_src.any():
         raise DataValidationError(f"Nilai `sumber` tidak dikenal (boleh: {config.SOURCES}):\n{_rows(df, bad_src)}")
-    in_extra = df["sheet"] == config.EXTRA_TEST_SHEET
-    misplaced = in_extra != (df["sumber"] == config.EXTRA_TEST_SOURCE)
+    in_test_file = df["file"] == config.TEST_FILE
+    misplaced = in_test_file != df["sumber"].isin(config.TEST_SOURCES)
     if misplaced.any():
         raise DataValidationError(
-            f"`sumber = {config.EXTRA_TEST_SOURCE}` hanya boleh (dan wajib) di sheet '{config.EXTRA_TEST_SHEET}':\n"
-            + _rows(df, misplaced, cols=("id", "pertanyaan", "sumber", "sheet"))
+            f"{config.TRAIN_FILE} hanya boleh berisi {config.TRAIN_SOURCES}, {config.TEST_FILE} hanya {config.TEST_SOURCES}:\n"
+            + _rows(df, misplaced, cols=("id", "pertanyaan", "sumber", "file"))
         )
 
     # 6. teks lebih panjang dari batas API
@@ -143,21 +142,17 @@ def clean(df: pd.DataFrame, report: DataReport) -> pd.DataFrame:
     return df.rename(columns={config.LABEL_COL: "intent"})
 
 
-def load_dataset(path: str | Path = config.DEFAULT_DATA) -> tuple[pd.DataFrame, DataReport]:
-    """Muat sheet utama (+ sheet data uji tambahan jika ada), validasi, lalu bersihkan."""
-    path = Path(path)
-    if not path.exists():
-        raise FileNotFoundError(f"Dataset tidak ditemukan: {path}. Atur lewat env INTENT_DATA.")
-    report = DataReport(path=str(path), sha256=file_sha256(path))
+def load_dataset(data_dir: str | Path = config.DATA_DIR) -> tuple[pd.DataFrame, DataReport]:
+    """Muat file latih dan uji dari tim Data Science (`ds/data/`), validasi, lalu bersihkan."""
+    data_dir = Path(data_dir)
+    paths = [data_dir / config.TRAIN_FILE, data_dir / config.TEST_FILE]
+    missing = [str(p) for p in paths if not p.exists()]
+    if missing:
+        raise FileNotFoundError(f"Dataset tidak ditemukan: {missing}. Atur folder lewat env INTENT_DATA atau --data.")
+    report = DataReport(path=str(data_dir), sha256={p.name: file_sha256(p) for p in paths})
 
-    frames = [_read_sheet(path, config.MAIN_SHEET)]
-    sheets = pd.ExcelFile(path).sheet_names
-    if config.EXTRA_TEST_SHEET in sheets:
-        frames.append(_read_sheet(path, config.EXTRA_TEST_SHEET))
-        report.extra_sheet_found = True
-    else:
-        report.warn(f"Sheet '{config.EXTRA_TEST_SHEET}' belum ada; intent tanpa data uji belum bisa diukur.")
-    report.n_raw = {f["sheet"].iat[0]: len(f) for f in frames}
+    frames = [_read_csv(p) for p in paths]
+    report.n_raw = {f["file"].iat[0]: len(f) for f in frames}
 
     df = pd.concat(frames, ignore_index=True)
     df = validate(df, report)

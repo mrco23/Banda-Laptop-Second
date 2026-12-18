@@ -10,12 +10,12 @@ ML_DIR = Path(__file__).resolve().parents[1]
 MODELS_DIR = ML_DIR / "models"
 REPORTS_DIR = ML_DIR / "reports"
 
-# Tahap 1 — sumber data. Dataset tidak disimpan di Git (216 MB); arahkan dengan env INTENT_DATA jika perlu.
-# Default: <Capstone>/Dataset/ di luar repo. `.parent.parent` (bukan `.parents[1]`) supaya tidak error saat
-# ML_DIR berada dekat root, mis. /app di container. API tidak membaca dataset, jadi path ini cukup valid.
-DEFAULT_DATA = Path(os.environ.get("INTENT_DATA", ML_DIR.parent.parent / "Dataset" / "dataset UMKM Final.xlsx"))
-MAIN_SHEET = "data pertanyaan 40 intens"
-EXTRA_TEST_SHEET = "data uji tambahan"
+# Tahap 1 — sumber data: hasil cleaning tim Data Science di `ds/data/` (ikut di Git).
+# Latih = train_intent.csv (sintetis), uji = test_intent.csv (tulisan manusia). Folder bisa diganti lewat env
+# INTENT_DATA atau `--data`. API tidak membaca dataset, jadi path ini tidak perlu ada di container.
+DATA_DIR = Path(os.environ.get("INTENT_DATA", ML_DIR.parent / "ds" / "data"))
+TRAIN_FILE = "train_intent.csv"
+TEST_FILE = "test_intent.csv"
 LABEL_COL = "intent_utama"
 REQUIRED_COLUMNS = ("id", "pertanyaan", LABEL_COL, "sumber")
 
@@ -25,7 +25,6 @@ LABELS = (
 )
 OUT_OF_CONTEXT = "di_luar_konteks"
 SOURCES = ("customer_asli", "dummy", "sintetis", "uji_tambahan")
-EXTRA_TEST_SOURCE = "uji_tambahan"
 MAX_LENGTH = 500
 
 # Tahap 2 — baris yang dipertahankan jika kembar (angka kecil = prioritas).

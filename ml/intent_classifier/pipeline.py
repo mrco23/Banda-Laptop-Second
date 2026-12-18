@@ -14,7 +14,7 @@ from .persist import save_model
 
 
 class PipelineRun:
-    def __init__(self, data_path=config.DEFAULT_DATA, reports_dir: Path = config.REPORTS_DIR,
+    def __init__(self, data_path=config.DATA_DIR, reports_dir: Path = config.REPORTS_DIR,
                  models_dir: Path = config.MODELS_DIR, verbose: bool = True):
         self.data_path = Path(data_path)
         self.reports_dir = Path(reports_dir)
@@ -160,8 +160,9 @@ class PipelineRun:
             "class_weight": "balanced",
             "trained_on": "seluruh data setelah Tahap 1–2 (sintetis + tulisan manusia); skor di bawah dari tahap evaluasi",
             "dataset": {
-                "path": Path(self.report.path).name,
-                "sheets": self.report.n_raw,
+                "path": "ds/data" if Path(self.report.path).resolve() == (config.ML_DIR.parent / "ds" / "data").resolve()
+                        else Path(self.report.path).name,
+                "files": self.report.n_raw,
                 "sha256": self.report.sha256,
                 "rows_clean": self.report.n_clean,
                 "dropped_duplicates": self.report.dropped_duplicates,
