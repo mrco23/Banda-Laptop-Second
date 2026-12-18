@@ -1,6 +1,6 @@
 {
-  "version": "v2",
-  "trained_at": "2026-12-08T16:18:33+00:00",
+  "version": "v3",
+  "trained_at": "2026-12-18T09:09:50+00:00",
   "model": "tfidf_logreg",
   "labels": [
     "di_luar_konteks",
@@ -23,13 +23,17 @@
   "class_weight": "balanced",
   "trained_on": "seluruh data setelah Tahap 1–2 (sintetis + tulisan manusia); skor di bawah dari tahap evaluasi",
   "dataset": {
-    "path": "dataset UMKM Final.xlsx",
-    "sheets": {
-      "data pertanyaan 40 intens": 4000
+    "path": "ds/data",
+    "files": {
+      "train_intent.csv": 3700,
+      "test_intent.csv": 84
     },
-    "sha256": "959228c026937a9305cf7b98973ee2a042769bd9e39492480e70288e4a4cdd47",
+    "sha256": {
+      "train_intent.csv": "81338b9de5c5012461a6d5cc27279c2a63e718d6d5bfaa6d772bb40521ccb5c8",
+      "test_intent.csv": "95cc7367b727b0e659f272ee38d703ede05c7672be7ab7a27be1d9ae5d3768d7"
+    },
     "rows_clean": 3761,
-    "dropped_duplicates": 239,
+    "dropped_duplicates": 23,
     "per_intent_sumber": {
       "di_luar_konteks": {
         "customer_asli": 0,
@@ -82,9 +86,7 @@
         "sintetis": 552
       }
     },
-    "warnings": [
-      "Sheet 'data uji tambahan' belum ada; intent tanpa data uji belum bisa diukur."
-    ]
+    "warnings": []
   },
   "evaluation": {
     "leakage_threshold": 0.8,
@@ -120,7 +122,7 @@
       "ditolak": 0,
       "rasio": null
     },
-    "baseline_f1_macro": 0.7918235625625104,
+    "baseline_f1_macro": 0.782159007085147,
     "candidates": {
       "tfidf_logreg": {
         "f1_macro": 0.9210736274578019,
@@ -142,7 +144,7 @@
       "Selisih F1 macro 0.001 < 0.03: dianggap setara, pakai tie-breaker.",
       "(a) Keduanya memberi probabilitas (SVM dikalibrasi) -> belum ada pemenang.",
       "(b) Penolakan di luar konteks belum terukur atau sama -> belum ada pemenang.",
-      "(c) tfidf_logreg lebih kecil/cepat (1.2 MB, 1.1 ms)."
+      "(c) tfidf_logreg lebih kecil/cepat (1.2 MB, 1.0 ms)."
     ],
     "targets": [
       {
@@ -166,7 +168,7 @@
       {
         "kriteria": "Selisih dari keyword_baseline",
         "target": ">= +0.05",
-        "hasil": "+0.129",
+        "hasil": "+0.139",
         "status": "✅"
       },
       {
@@ -190,7 +192,7 @@
       {
         "kriteria": "Waktu prediksi",
         "target": "< 100 ms",
-        "hasil": "1.1 ms",
+        "hasil": "1.0 ms",
         "status": "✅"
       }
     ]

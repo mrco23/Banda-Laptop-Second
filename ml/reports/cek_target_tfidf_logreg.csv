@@ -6,4 +6,4 @@ Selisih dari keyword_baseline,>= +0.05,+0.139,✅
 Pertanyaan di luar konteks ditolak,>= 80%,0/0,belum terukur
 Pertanyaan relevan keliru tertolak,<= 10%,2/84 (2.4%),✅
 Ukuran file model,< 50 MB,1.2 MB,✅
-Waktu prediksi,< 100 ms,1.1 ms,✅
+Waktu prediksi,< 100 ms,1.0 ms,✅
