@@ -42,10 +42,10 @@ export default function AdminDashboardPage() {
       />
 
       <div className="summary-grid">
-        <div><span className="summary-icon blue"><Icon name="package" /></span><p>Total Unit<strong>{stats.total}</strong><small>Semua unit tercatat</small></p></div>
-        <div><span className="summary-icon green"><Icon name="check" /></span><p>Unit Ready<strong>{stats.ready}</strong><small>Aktif dan tersedia dibeli</small></p></div>
-        <div><span className="summary-icon red"><Icon name="tag" /></span><p>Terjual<strong>{stats.sold}</strong><small>Tetap tampil sebagai referensi</small></p></div>
-        <div><span className="summary-icon gray"><Icon name="power" /></span><p>Nonaktif<strong>{stats.inactive}</strong><small>Tidak tampil di katalog</small></p></div>
+        <div><span className="summary-icon blue"><Icon name="package" /></span><p>Total Unit<strong>{stats.total}</strong><small>Semua unit yang tercatat</small></p></div>
+        <div><span className="summary-icon green"><Icon name="check" /></span><p>Unit Ready<strong>{stats.ready}</strong><small>Unit tersedia untuk dibeli</small></p></div>
+        <div><span className="summary-icon red"><Icon name="tag" /></span><p>Unit terjual<strong>{stats.sold}</strong><small>Unit yang sudah terjual</small></p></div>
+        <div><span className="summary-icon gray"><Icon name="power" /></span><p>Unit nonaktif<strong>{stats.inactive}</strong><small>Unit tidak tampil di katalog</small></p></div>
       </div>
 
       <div className="dashboard-grid">

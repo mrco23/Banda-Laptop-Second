@@ -10,8 +10,6 @@ export function UnitsProvider({ children }) {
   const [waNumber, setWaNumberState] = useState(DEFAULT_WA_NUMBER)
   const [admin, setAdmin] = useState(null)
   const [loading, setLoading] = useState(true)
-  // true selama token tersimpan masih dicek ke server, supaya halaman admin
-  // tidak keburu mengarahkan ke /login sebelum hasilnya keluar.
   const [authChecking, setAuthChecking] = useState(() => Boolean(getAuthToken()))
   const [authError, setAuthError] = useState('')
 
@@ -32,8 +30,6 @@ export function UnitsProvider({ children }) {
     }
   }, [])
 
-  // Token hanya dihapus kalau server menolaknya (401/403). Kalau server tidak
-  // bisa dihubungi, token tetap disimpan dan admin bisa mencoba lagi.
   const verifyToken = useCallback(() => {
     if (!getAuthToken()) return Promise.resolve()
     return api

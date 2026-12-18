@@ -16,7 +16,6 @@ app.get('/', (req, res) => {
   res.json({ status: 'ok', service: 'Banda Laptop Second API' })
 })
 
-// All resources are versioned under /api/v1.
 const apiV1 = express.Router()
 apiV1.use('/auth', authRouter)
 apiV1.use('/products', productsRouter)

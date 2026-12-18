@@ -27,8 +27,6 @@ export default function UnitDetailPage() {
   const { publicUnits, waNumber } = useUnits()
   const { openChat } = useOutletContext()
   const unit = publicUnits.find((item) => item.id_unit === id)
-  // Remember which unit the selected photo belongs to, so it resets when the unit changes.
-  // `prev` is the photo sliding out and `dir` the slide direction (1 = next, -1 = previous).
   const [photo, setPhoto] = useState({ id, index: 0, prev: null, dir: 1 })
   const { index: photoIndex, prev: prevPhoto, dir: photoDir } = photo.id === id ? photo : { index: 0, prev: null, dir: 1 }
   const setPhotoIndex = (index) => {
@@ -39,8 +37,6 @@ export default function UnitDetailPage() {
 
   useReveal([id])
 
-  // Layout effect + instant: the page must already be at the top when the view transition
-  // snapshots it, otherwise the shared photo morphs toward the old scroll position.
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [id])
@@ -80,10 +76,8 @@ export default function UnitDetailPage() {
 
       <article className={`detail-modal unit-detail ${ready ? '' : 'is-sold'}`}>
         <div className="detail-visual">
-          {/* Shared element with the catalog card's photo. key: a new unit (via "Unit Serupa") remounts it so React pairs it with that card. */}
           <ViewTransition key={unit.id_unit} name={unitPhotoTransitionName(unit.id_unit)} share="unit-photo">
             <div className="detail-image" style={{ '--dir': photoDir }}>
-              {/* Directional slide: the old photo leaves toward one side while the new one enters from the other. */}
               {prevPhoto !== null && (
                 <div key={`out-${prevPhoto}-${photoIndex}`} className="photo-slide is-leaving" onAnimationEnd={clearPrevPhoto}>
                   <UnitImage unit={unit} index={prevPhoto} />

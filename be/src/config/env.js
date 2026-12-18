@@ -8,8 +8,6 @@ function required(name) {
   return value
 }
 
-// Adds a missing scheme (https, or http for localhost) and drops trailing slashes,
-// so "my-api.up.railway.app/" works the same as "https://my-api.up.railway.app".
 function normalizeUrl(url) {
   const trimmed = url.trim().replace(/\/+$/, '')
   if (/^https?:\/\//i.test(trimmed)) return trimmed
@@ -29,9 +27,9 @@ export const config = {
   accessTokenExpireMinutes: Number(process.env.ACCESS_TOKEN_EXPIRE_MINUTES) || 1440,
 
   intentApiUrl: normalizeUrl(process.env.INTENT_API_URL || 'http://localhost:8001'),
-  // Each ML call (predict / extract / answer) is aborted after this long; Gemini calls can be slow.
+ 
   intentApiTimeoutMs: Number(process.env.INTENT_API_TIMEOUT_MS) || 20000,
-  // CORS origins: comma-separated, e.g. "https://my-app.vercel.app,http://localhost:5173".
+ 
   frontendUrls: (process.env.FRONTEND_URL || 'http://localhost:5173')
     .split(',')
     .map((url) => url.trim())

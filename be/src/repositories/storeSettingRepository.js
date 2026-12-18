@@ -7,7 +7,6 @@ const COLUMNS = 'id, whatsapp_number, updated_at'
 export const DEFAULT_WA_NUMBER = '6281234567890'
 
 export const StoreSettingRepository = {
-  // The store has a single settings row.
   findFirst: async () =>
     unwrap(
       await supabase.from(TABLE).select(COLUMNS).order('id', { ascending: true }).limit(1).maybeSingle(),

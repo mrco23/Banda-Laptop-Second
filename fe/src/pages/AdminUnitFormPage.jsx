@@ -38,7 +38,6 @@ function validate(form) {
 function UnitForm({ id }) {
   const navigate = useNavigate()
   const location = useLocation()
-  // Kembali ke daftar Produk dengan pencarian & filter terakhir (dikirim lewat state).
   const backTo = location.state?.from?.startsWith('/admin/produk') ? location.state.from : '/admin/produk'
   const trail = [{ label: 'Produk', to: backTo }]
   const { units, saveUnit, deleteUnitImage } = useUnits()

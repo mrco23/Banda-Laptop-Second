@@ -90,7 +90,6 @@ Image dibangun dari [`../Dockerfile`](../Dockerfile) (Python 3.14.6, membaca env
 | Hosting | Panduan | Catatan |
 |---|---|---|
 | **Railway** (dipakai) | [`../docs/deploy/railway.md`](../docs/deploy/railway.md) | Gratis tanpa kartu kredit; Root Directory `ml`, branch `ml`, healthcheck `/health` |
-| Render (alternatif) | [`../docs/deploy/render.md`](../docs/deploy/render.md) | Konfigurasi di [`../../render.yaml`](../../render.yaml); meminta kartu kredit |
 
 Saat container menyala,
 `python -m be.ingest --if-missing` membangun indeks FAISS karena indeks tidak ikut Git.

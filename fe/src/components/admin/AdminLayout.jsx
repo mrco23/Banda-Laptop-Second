@@ -10,7 +10,6 @@ const NAV_ITEMS = [
   { to: '/admin/pengaturan', icon: 'settings', label: 'Pengaturan' },
 ]
 
-// Halaman yang menampilkan skeleton-nya sendiri saat data dimuat.
 const PAGES_WITH_OWN_LOADING = new Set(['/admin/produk', '/admin/pengaturan'])
 
 const COLLAPSED_KEY = 'banda-laptop-second:sidebar-collapsed'
@@ -18,8 +17,6 @@ const MOBILE_QUERY = '(max-width: 700px)'
 
 const isMobile = () => window.matchMedia(MOBILE_QUERY).matches
 
-// On phones the sidebar starts as an icon rail and opens over the content;
-// on larger screens the last choice is remembered.
 function initialCollapsed() {
   if (isMobile()) return true
   try {
@@ -35,7 +32,6 @@ export default function AdminLayout() {
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(initialCollapsed)
 
-  // Selama token dicek: tampilkan kerangka panel admin, bukan layar kosong.
   if (authChecking) {
     return (
       <div className={`admin-shell admin-shell-loading ${collapsed ? 'sidebar-collapsed' : ''}`}>
@@ -65,7 +61,6 @@ export default function AdminLayout() {
     try {
       localStorage.setItem(COLLAPSED_KEY, next ? '1' : '0')
     } catch {
-      // Storage unavailable: the choice just won't be remembered.
     }
   }
 
@@ -122,8 +117,6 @@ export default function AdminLayout() {
   )
 }
 
-// Kerangka abu-abu untuk halaman yang belum punya skeleton sendiri
-// (Dashboard, Form Unit) selama data pertama dimuat.
 function AdminPageSkeleton() {
   return (
     <div className="admin-page-skeleton" aria-busy="true" aria-label="Memuat data">
@@ -138,10 +131,6 @@ function AdminPageSkeleton() {
   )
 }
 
-// Judul halaman admin.
-// - trail: halaman induk di breadcrumb, mis. [{ label: 'Produk', to: '/admin/produk' }]
-// - crumb: label halaman ini di breadcrumb (default: title)
-// - actions: aksi utama halaman, tampil di kanan judul
 export function AdminHeader({ title, description, trail = [], crumb, actions }) {
   useEffect(() => {
     const previous = document.title
