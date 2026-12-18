@@ -11,7 +11,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const SUCCESS_DELAY_MS = 900
 const LEAVE_DELAY_MS = 250
-// Stat cards pop in at ~0.9s (see .login-float-card in index.css); numbers roll once they are visible.
 const STAT_ROLL_DELAY_MS = 1100
 
 const SHAKE_KEYFRAMES = [
@@ -40,7 +39,6 @@ export default function LoginPage() {
   const [shakeCount, setShakeCount] = useState(0)
   const formRef = useRef(null)
 
-  // Error shake: replays on every failed attempt, even when the message stays the same.
   useEffect(() => {
     if (!shakeCount || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     formRef.current
@@ -48,7 +46,6 @@ export default function LoginPage() {
       .forEach((element) => element.animate(SHAKE_KEYFRAMES, { duration: 420, easing: 'ease-in-out' }))
   }, [shakeCount])
 
-  // "Kembali ke Beranda": show the loading state and fade the card out before leaving.
   useEffect(() => {
     if (!goingHome) return undefined
     const timer = window.setTimeout(() => navigate('/'), LEAVE_DELAY_MS + 100)
@@ -169,10 +166,8 @@ export default function LoginPage() {
                     />{' '}
                     <span>Ingat saya</span>
                   </label>
-                  {/* <Link to="/login">Lupa password?</Link> */}
                 </div>
                 <button className={`login-submit ${submitting ? 'is-loading' : ''}`} type="submit" disabled={submitting} aria-busy={submitting}>
-                  {/* key: label and icon fade in again whenever the loading state flips */}
                   <span key={submitting ? 'busy' : 'idle'} className="btn-swap">
                     {submitting ? 'Memproses...' : 'Masuk'}
                     {submitting ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="arrow" size={18} />}

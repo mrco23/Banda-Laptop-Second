@@ -19,7 +19,6 @@ export function setAuthToken(token, rememberMe = true) {
   }
 }
 
-// Backend errors are always { detail }: a string, or a FastAPI-style list on 422.
 function errorMessage(error) {
   const detail = error.response?.data?.detail
   if (typeof detail === 'string') return detail
@@ -42,8 +41,6 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-// Callers get response.data directly, and errors as Error with a readable message
-// plus .status and .detail from the backend.
 http.interceptors.response.use(
   (response) => response.data,
   (error) => {

@@ -3,7 +3,6 @@ import { unwrap } from '../lib/httpError.js'
 
 const TABLE = 'products'
 
-// Explicit columns: skips the 768-dim `embedding` vector, which no endpoint returns.
 const COLUMNS = `
   id, unit_code, name, brand, price, processor, ram, storage, gpu, screen_size,
   condition_grade, description, stock_status, is_available, created_at, updated_at,
@@ -12,11 +11,9 @@ const COLUMNS = `
 const REQUIRED_COLUMNS = ['brand', 'name', 'processor', 'ram', 'storage', 'price', 'stock_status', 'is_available']
 const SEARCH_COLUMNS = ['unit_code', 'brand', 'name', 'processor', 'description']
 
-// PostgREST `or` filter values are quoted so commas/parentheses in user input stay literal.
 const quoteFilterValue = (value) => `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`
 const formatUnitCode = (num) => `LP${String(num).padStart(3, '0')}`
 
-// Frontend unit fields (merek, tipe, ...) -> DB columns. Only fields present are mapped.
 export function toProductColumns(unit) {
   const row = {}
   const set = (key, column, transform = (v) => v) => {
@@ -37,7 +34,6 @@ export function toProductColumns(unit) {
 }
 
 export const ProductRepository = {
-  // filters: { search, brand, stockStatus, maxPrice, includeInactive }
   findAll: async ({ search, brand, stockStatus, maxPrice, includeInactive = false } = {}) => {
     let query = supabase.from(TABLE).select(COLUMNS)
 
@@ -64,7 +60,6 @@ export const ProductRepository = {
   listUnitCodes: async () =>
     unwrap(await supabase.from(TABLE).select('unit_code')).map((row) => row.unit_code),
 
-  // Next free code in the LP001, LP002, ... sequence.
   generateNextUnitCode: async () => {
     const latest = unwrap(
       await supabase.from(TABLE).select('id').order('id', { ascending: false }).limit(1).maybeSingle(),
@@ -74,10 +69,9 @@ export const ProductRepository = {
     return formatUnitCode(nextNum)
   },
 
-  // Returns the new product, or null if unit_code is already taken.
   create: async (row) => {
     const { data, error } = await supabase.from(TABLE).insert(row).select(COLUMNS).single()
-    if (error?.code === '23505') return null // unique violation
+    if (error?.code === '23505') return null  
     if (error) throw error
     return data
   },
@@ -87,7 +81,6 @@ export const ProductRepository = {
   },
 
   update: async (id, changes) => {
-    // Required columns cannot be set to null.
     const clean = Object.fromEntries(
       Object.entries(changes).filter(([col, v]) => !(REQUIRED_COLUMNS.includes(col) && v == null)),
     )
@@ -100,10 +93,8 @@ export const ProductRepository = {
     )
   },
 
-  // product_images rows are removed by the FK's ON DELETE CASCADE.
   delete: async (id) => unwrap(await supabase.from(TABLE).delete().eq('id', id)),
 
-  // Available + ready units, for chatbot recommendations.
   findReady: async () =>
     unwrap(
       await supabase
@@ -114,9 +105,6 @@ export const ProductRepository = {
         .order('id', { ascending: true }),
     ),
 
-  // Available + ready units matching chatbot criteria, cheapest first.
-  // brands: case-insensitive exact brand names; keyword: substring of brand or name (e.g. "thinkpad t14").
-  // ram / storage / screen_size are varchar columns, so numeric minimums are filtered by the caller.
   findReadyByCriteria: async ({ budgetMin, budgetMax, brands = [], keyword } = {}) => {
     let query = supabase.from(TABLE).select(COLUMNS).eq('is_available', true).eq('stock_status', 'ready')
 

@@ -80,13 +80,11 @@ function Footer({ waNumber }) {
 
 export default function SiteLayout() {
   const { waNumber } = useUnits()
-  // The chat starts closed; visitors open it from the "Butuh bantuan?" button.
   const [chatOpen, setChatOpen] = useState(false)
 
   return (
     <div className="site-shell">
       <Navbar />
-      {/* Persistent boundary: page changes cross-fade; named elements (unit photo/title) morph between pages. */}
       <ViewTransition>
         <Outlet context={{ openChat: () => setChatOpen(true) }} />
       </ViewTransition>

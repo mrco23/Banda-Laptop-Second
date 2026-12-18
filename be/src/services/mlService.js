@@ -1,13 +1,10 @@
 import { config } from '../config/env.js'
 
-// Client for the FastAPI intent + RAG service in ml/be (INTENT_API_URL).
-// Contract: <INTENT_API_URL>/openapi.json. Errors come back as { error: { kode, pesan } }.
-
 export class MlServiceError extends Error {
   constructor(message, { status = null, kode = null, cause } = {}) {
     super(message, { cause })
     this.name = 'MlServiceError'
-    this.status = status // HTTP status from FastAPI, null for network errors / timeouts
+    this.status = status 
     this.kode = kode
   }
 }
@@ -41,14 +38,8 @@ async function post(path, body) {
 }
 
 export const MlService = {
-  // -> { intent, confidence, ragu, ambang, top: [{ intent, score }], model_version }
   predict: (pertanyaan) => post('/api/v1/predict', { pertanyaan }),
-
-  // -> { budget_min, budget_max, kebutuhan[], merek[], tipe, ram_min_gb, storage_min_gb, ukuran_layar_inci }
   extract: (pertanyaan, riwayat = []) => post('/api/v1/extract', { pertanyaan, riwayat }),
-
-  // units: [{ id, nama, harga, status, spesifikasi, kondisi, garansi }] (max 50)
-  // -> { jawaban, unit_ids[], perlu_penjual, perlu_cek, catatan[], sumber[], model }
   answer: ({ pertanyaan, intent, units, riwayat = [], filter = null }) =>
     post('/api/v1/answer', { pertanyaan, intent, units, riwayat, filter }),
 }
