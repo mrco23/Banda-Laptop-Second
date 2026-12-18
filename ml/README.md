@@ -43,9 +43,10 @@ Pembeli ─► Express ─► /predict (model intent) ─► intent + keyakinan
 
 ## 2. Data
 
-Dataset dari tim Data Science: `Dataset/dataset UMKM Final.xlsx`, sheet `data pertanyaan 40 intens`,
-label `intent_utama` (10 intent). File tidak disimpan di Git (216 MB, melebihi batas GitHub 100 MB);
-hash SHA-256-nya tercatat di [`models/metadata.json`](models/metadata.json).
+Dataset hasil cleaning tim Data Science di [`../ds/data/`](../ds/data/) (ikut di Git):
+`train_intent.csv` (latih, `sintetis`) dan `test_intent.csv` (uji, tulisan manusia), label `intent_utama`
+(10 intent). Keduanya dibuat dari `dataset UMKM Final.xlsx` oleh skrip `ds/scripts/01_data_wrangling_and_cleaning.py`;
+hash SHA-256 tiap file tercatat di [`models/metadata.json`](models/metadata.json) setiap kali model disimpan.
 
 | Sumber (`sumber`) | Asal | Mentah | Setelah dibersihkan | Dipakai untuk |
 |---|---|---|---|---|
@@ -244,7 +245,7 @@ pertanyaan itu diteruskan ke database atau `/answer`, yang tidak menemukan unit 
 melarang menjawab di luar data toko, sehingga pembeli tetap tidak mendapat jawaban ngawur.
 
 Catatan: 15 pertanyaan ini ditulis untuk uji awal (bukan data latih, bukan chat pembeli asli). Uji resmi tetap
-memakai sheet `data uji tambahan` tulisan manusia (Tahap 3.3 rancangan).
+memakai data uji tambahan tulisan manusia di `test_intent.csv` (Tahap 3.3 rancangan).
 
 ## 9. Fitur generatif AI (Gemini)
 
@@ -332,7 +333,7 @@ uvicorn be.main:app --reload --port 8000     # API + Swagger di /docs
 ```
 
 Notebook [`notebooks/pipeline_intent.ipynb`](notebooks/pipeline_intent.ipynb) menjalankan Tahap 1–9 per
-langkah dengan tabel dan grafik (±2 menit). Lokasi dataset bisa diganti dengan env `INTENT_DATA` atau `--data`.
+langkah dengan tabel dan grafik (±2 menit). Folder dataset (default `../ds/data`) bisa diganti dengan env `INTENT_DATA` atau `--data`.
 Setiap kali model disimpan, versi lama dipindahkan ke `models/arsip/<versi>/`.
 
 ## 12. Struktur folder
@@ -368,7 +369,7 @@ ml/
 
 | Item | Sumber |
 |---|---|
-| `dataset UMKM Final.xlsx` | Tim Data Science A26-CS161: chat asli pembeli Banda Laptop Second (`customer_asli`), data dummy tulisan tim (`dummy`), dan data sintetis (`sintetis`) |
+| `ds/data/train_intent.csv`, `test_intent.csv` (dari `dataset UMKM Final.xlsx`) | Tim Data Science A26-CS161: chat asli pembeli Banda Laptop Second (`customer_asli`), data dummy tulisan tim (`dummy`), dan data sintetis (`sintetis`) |
 | Knowledge base `knowledge/*.md` | Ditulis tim: panduan umum memilih laptop; informasi toko dan garansi diisi dari pemilik UMKM (masih menunggu) |
 
 **API**

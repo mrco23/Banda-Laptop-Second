@@ -1,7 +1,8 @@
 # Rancangan Pipeline Training — Klasifikasi Intent (10 intent utama)
 
 Dokumen ini disusun per tahap. Setiap tahap diputuskan dulu, baru dikerjakan.
-Dataset: `Dataset/dataset UMKM Final.xlsx`, sheet `data pertanyaan 40 intens`, label `intent_utama`.
+Dataset: `ds/data/train_intent.csv` + `ds/data/test_intent.csv` dari tim Data Science, label `intent_utama`.
+(Sebelumnya `Dataset/dataset UMKM Final.xlsx`, sheet `data pertanyaan 40 intens`; isi pertanyaannya sama.)
 
 | Tahap | Nama | Status |
 |---|---|---|
@@ -110,15 +111,16 @@ dengan data yang salah.
 
 ### 1.1 Sumber data
 
-Satu-satunya file: `Dataset/dataset UMKM Final.xlsx`, label `intent_utama` (10 intent).
-Kolom `intent_rinci` tidak dipakai sebagai label.
+Dua file hasil cleaning tim Data Science di `ds/data/` (folder bisa diganti lewat env `INTENT_DATA`),
+label `intent_utama` (10 intent). Kolom `intent_rinci` dan `teks_normal` tidak dipakai; pipeline menormalisasi
+`pertanyaan` sendiri supaya sama dengan yang dilakukan API saat menerima chat.
 
-| Sheet | Isi |
+| File | Isi |
 |---|---|
-| `data pertanyaan 40 intens` | Dataset utama (tidak diubah) |
-| `data uji tambahan` | Data uji baru tulisan manusia, `sumber = uji_tambahan` (lihat Tahap 3.3). Jika sheet belum ada, pipeline tetap jalan dengan peringatan |
+| `train_intent.csv` | Data latih, hanya `sumber = sintetis` |
+| `test_intent.csv` | Data uji tulisan manusia: `customer_asli`, `dummy`, dan nanti `uji_tambahan` (lihat Tahap 3.3) |
 
-Alasan memilih file Final dibanding `dataset UMKM 02.xlsx`:
+Kedua file dibuat tim DS dari `Dataset/dataset UMKM Final.xlsx`. Alasan memilih file Final dibanding `dataset UMKM 02.xlsx`:
 
 - Isi pertanyaannya hampir identik (label sama, komposisi sumber sama).
 - Sheet inventaris di file Final sudah memperbaiki `ukuran_layar_inci` yang di file 02 rusak
@@ -152,7 +154,7 @@ Catatan yang dicatat di dokumentasi dataset (Tahap 11), tidak dicek oleh pipelin
    `di_luar_konteks`, `info_toko`, `klarifikasi`, `minta_kontak_penjual`, `rekomendasi`,
    `sapaan`, `tanya_harga`, `tanya_ketersediaan`, `tanya_kondisi`, `tanya_spesifikasi`.
 3. Ada nilai `sumber` selain `customer_asli`, `dummy`, `sintetis`, `uji_tambahan`
-   (`uji_tambahan` hanya boleh ada di sheet `data uji tambahan`).
+   (`train_intent.csv` hanya boleh berisi `sintetis`, `test_intent.csv` hanya sumber uji).
 4. Ada `id` kosong atau kembar.
 
 **Peringatan — pipeline jalan, dicatat di laporan:**
@@ -298,9 +300,8 @@ Aturan penulisan:
 - Ditulis sebelum melihat hasil model.
 - Label dicek oleh orang kedua.
 
-Penyimpanan: sheet baru `data uji tambahan` di `dataset UMKM Final.xlsx`, kolom sama dengan
-sheet utama (`id`, `pertanyaan`, `intent_rinci` opsional, `intent_utama`, `sumber`), dengan
-`sumber = uji_tambahan`. Sheet utama tidak diubah, sehingga asal-usul data tetap jelas.
+Penyimpanan: baris baru di `ds/data/test_intent.csv` (kolom `id`, `pertanyaan`, `intent_rinci` opsional,
+`intent_utama`, `sumber`), dengan `sumber = uji_tambahan`, sehingga asal-usul data tetap jelas.
 Skor `uji_tambahan` juga dilaporkan terpisah.
 
 ### 3.4 Aturan pemakaian data uji
