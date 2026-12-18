@@ -26,7 +26,7 @@ COPY knowledge ./knowledge
 RUN useradd --create-home appuser && chown -R appuser /app
 USER appuser
 
-# Render mengisi PORT; lokal default 8000.
+# Railway mengisi PORT; lokal default 8000.
 ENV PORT=8000
 EXPOSE 8000
 

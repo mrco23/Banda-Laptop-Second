@@ -303,7 +303,7 @@ Swagger yang bisa dicoba langsung tersedia di `/docs` setelah server jalan, dan 
 komponen mana yang siap. Koleksi uji Bruno ada di [`be/bruno/`](be/bruno/).
 
 **Deploy:** image Docker ([`Dockerfile`](Dockerfile)) di **Railway** (gratis, tanpa kartu kredit), langkahnya di
-[`docs/deploy/railway.md`](docs/deploy/railway.md). Alternatif: Render ([`docs/deploy/render.md`](docs/deploy/render.md)).
+[`docs/deploy/railway.md`](docs/deploy/railway.md).
 **URL online:** https://banda-ml-api-production.up.railway.app
 (Swagger: [`/docs`](https://banda-ml-api-production.up.railway.app/docs),
 status komponen: [`/health`](https://banda-ml-api-production.up.railway.app/health)).
@@ -359,7 +359,7 @@ ml/
 ├── docs/
 │   ├── pipeline/rancangan_pipeline.md
 │   ├── api/intent.md, rag.md
-│   └── deploy/railway.md, render.md
+│   └── deploy/railway.md
 └── Dockerfile              # image untuk deploy (Python 3.14.6)
 ```
 
